@@ -144,7 +144,7 @@ footer{padding:28px max(5vw,16px) 44px;color:var(--ink2);font-size:14px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
-<body><div style="background:#15171f;font:500 13px/1.4 Figtree,system-ui,sans-serif;padding:8px 16px"><a href="../index.html" style="color:#f3f1ec;text-decoration:none">← Back to ABM Studio</a></div>
+<body><div style="background:#15171f;font:500 13px/1.4 Figtree,system-ui,sans-serif;padding:8px 16px"><a href="../index.html" style="color:#f3f1ec;text-decoration:none" onclick="if(document.referrer.indexOf(location.origin)===0&&history.length>1){history.back();return false}">← Back to ABM Studio</a></div>
 <header class="band hero">
   <div class="wrap">
     <p class="note" style="color:#cfe2d9;margin-bottom:8px"><a href="../index.html">ABM plan</a> · asset library · <a href="lp/index.html">50 landing pages</a> · <a href="report.html">report</a> · <a href="whitepaper.html">whitepaper</a></p>
