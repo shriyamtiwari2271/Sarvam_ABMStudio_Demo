@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice agents in regulated BFSI · security & compliance guide · Swarika</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf8f4;--surface:#fff;--ink:#15171f;--ink-2:#4a4f5c;--ink-3:#7a7f8c;--line:#e7e3da;--accent:#d9541e;--accent-soft:#fbe9e0;--teal:#0f6e66;--teal-soft:#e1f1ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--teal)}
+.wrap{max-width:860px;margin:0 auto;padding:0 22px}
+.cover{background:var(--ink);color:#f2efe8;padding:64px 0 48px}
+.cover .k{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#f6b48f;font-weight:600}
+.cover h1{font:400 clamp(38px,5.4vw,62px)/1.03 "Instrument Serif",Georgia,serif;margin:14px 0 16px;letter-spacing:-.01em}
+.cover p{color:#cfcabf;font-size:19px;max-width:40em;margin:0}
+.prep{display:none;margin-top:22px;background:rgba(255,255,255,.08);border-radius:10px;padding:10px 14px;font-size:14px;color:#f2efe8}
+.prep.show{display:inline-block}
+h2{font:400 clamp(28px,3.4vw,38px)/1.1 "Instrument Serif",Georgia,serif;margin:52px 0 12px}
+h3{font-size:18px;margin:28px 0 8px}
+.chap{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-top:56px}
+.chap+h2{margin-top:6px}
+.key{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:18px 0}
+.key ol{margin:0;padding-left:20px}.key li{margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0 18px;background:var(--surface)}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border:1px solid var(--line)}
+th{background:#f4f1ea;font-size:13px}
+.scroll{overflow-x:auto}
+.note{font-size:14px;color:var(--ink-3)}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:22px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;margin:16px 0}
+.calc label{display:grid;gap:4px;font-size:13.5px;font-weight:600;margin-bottom:12px}
+.calc input,.calc select{font:16px Inter,sans-serif;padding:9px 11px;border:1px solid #d6d1c6;border-radius:9px;width:100%}
+.calc .res{background:var(--teal-soft);color:var(--teal);border-radius:12px;padding:18px}
+.calc .res b{display:block;font:400 34px/1.1 "Instrument Serif",Georgia,serif;color:var(--ink)}
+.calc .res div{margin-bottom:14px}
+.calc .res span{font-size:13.5px}
+.gate{background:var(--accent-soft);border-radius:14px;padding:24px;margin:28px 0}
+.gate h3{margin:0 0 6px}
+.gate form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.gate input,.gate select{font:15px Inter,sans-serif;padding:10px 12px;border:1px solid #d6d1c6;border-radius:9px;width:100%}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:13px 20px;font:600 15px Inter,sans-serif;cursor:pointer;text-decoration:none}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f6b48f;outline-offset:2px}
+.locked{display:none}.unlocked .locked{display:block}.unlocked .gate{display:none}
+.check{list-style:none;padding:0}.check li{padding:8px 0 8px 32px;position:relative;border-bottom:1px solid var(--line)}
+.check input{position:absolute;left:0;top:12px;width:18px;height:18px;accent-color:var(--teal)}
+.end{background:var(--ink);color:#f2efe8;border-radius:14px;padding:28px;margin:48px 0}
+.end h2{margin-top:0;color:#fff}
+.end p{color:#cfcabf}
+footer{padding:20px 0 48px;color:var(--ink-3);font-size:13px}
+@media(max-width:700px){.calc,.gate form{grid-template-columns:1fr}}
+@media print{.gate,.prep{display:none!important}.locked{display:block!important}body{background:#fff}}
+</style></head><body><div style="background:#15171f;font:500 13px/1.4 Figtree,system-ui,sans-serif;padding:8px 16px"><a href="../index.html" style="color:#f3f1ec;text-decoration:none">← Back to ABM Studio</a></div>
+<div class="cover"><div class="wrap">
+  <div class="k">Swarika Voice Agents · Whitepaper · For risk, compliance and security teams</div>
+  <h1>Voice agents in regulated financial services: a security and compliance guide</h1>
+  <p>What a voice agent should and should never do in lending and insurance, and the checklist to review before go-live. Ungated on purpose: your risk team should not need to fill in a form to read it.</p>
+  <div class="prep" id="prep"></div>
+</div></div>
+<main class="wrap">
+  <h2>1. Scope comes first</h2>
+  <p>The most important control is not technical. It is deciding, in writing, what the agent is allowed to talk about. Everything else (scripts, escalation, monitoring) enforces that scope.</p>
+  <div class="scroll"><table><tr><th>Segment</th><th>The agent may</th><th>The agent must never</th></tr><tr><td><b>Lenders</b></td><td>Say what is pending; send upload and e-sign links; book branch visits; confirm dates the customer promises</td><td>Confirm approval; quote rates, EMIs or fees; discuss collections or recovery; call anyone who has not opted in</td></tr><tr><td><b>Life insurers</b></td><td>Remind of premium amount and due date; send a payment link; take routine requests and route service requests</td><td>Give advice; sell or upgrade; change the policy on the call; discuss surrender value or claims</td></tr><tr><td><b>General insurers</b></td><td>Give claim status from the claims system; ask for missing documents; send upload links</td><td>Accept, reject or estimate a claim; argue liability; promise a settlement date</td></tr><tr><td><b>Health insurers</b></td><td>Name missing paperwork; send upload links; tell the family who to contact</td><td>Discuss coverage, amounts or exclusions; give any clinical or medical advice</td></tr></table></div>
+
+  <h2>2. The rules this maps to</h2>
+  <p>This guide is not legal advice; your compliance team owns the interpretation. The controls below are designed around:</p>
+  <ul>
+    <li><b>Digital Personal Data Protection Act, 2023</b>: notice, consent, purpose limitation and data-principal rights.</li>
+    <li><b>RBI’s Fair Practices Code and outsourcing directions</b> for lenders: clear communication, no misleading statements, the regulated entity stays accountable for outsourced activities.</li>
+    <li><b>IRDAI’s policyholder-protection regulations</b> for insurers: fair, timely communication and grievance handling.</li>
+    <li><b>TRAI’s commercial-communication rules (TCCCPR)</b>: consent and preference registration for calls to Indian numbers.</li>
+  </ul>
+
+  <h2>3. Go-live checklist</h2>
+  <p>Tick through it with your vendor. Progress is saved in this browser.</p>
+  <h3>Consent and contact</h3><ul class="check"><li><input type="checkbox" id="c0-0" aria-label="Calls go only to customers with recorded opt-in for service calls"><label for="c0-0">Calls go only to customers with recorded opt-in for service calls</label></li><li><input type="checkbox" id="c0-1" aria-label="Calling windows and frequency caps are set by you and enforced by the platform"><label for="c0-1">Calling windows and frequency caps are set by you and enforced by the platform</label></li><li><input type="checkbox" id="c0-2" aria-label="DND and opt-out requests on a call are honoured immediately and written back"><label for="c0-2">DND and opt-out requests on a call are honoured immediately and written back</label></li><li><input type="checkbox" id="c0-3" aria-label="Each call identifies the company and the purpose in the first sentence"><label for="c0-3">Each call identifies the company and the purpose in the first sentence</label></li></ul><h3>Scope and language</h3><ul class="check"><li><input type="checkbox" id="c1-0" aria-label="The script, disclosures and every allowed answer are approved by Compliance before go-live"><label for="c1-0">The script, disclosures and every allowed answer are approved by Compliance before go-live</label></li><li><input type="checkbox" id="c1-1" aria-label="Out-of-scope questions trigger a handoff, not an improvised answer"><label for="c1-1">Out-of-scope questions trigger a handoff, not an improvised answer</label></li><li><input type="checkbox" id="c1-2" aria-label="Changes to scripts go through the same approval as the original"><label for="c1-2">Changes to scripts go through the same approval as the original</label></li><li><input type="checkbox" id="c1-3" aria-label="The agent never states it is a person; it can say it is an automated assistant if asked"><label for="c1-3">The agent never states it is a person; it can say it is an automated assistant if asked</label></li></ul><h3>Data protection</h3><ul class="check"><li><input type="checkbox" id="c2-0" aria-label="Call data stays in India on Swarika’s own infrastructure"><label for="c2-0">Call data stays in India on Swarika’s own infrastructure</label></li><li><input type="checkbox" id="c2-1" aria-label="Certifications: ISO 27001:2022, SOC 2 Type II (reports available under NDA)"><label for="c2-1">Certifications: ISO 27001:2022, SOC 2 Type II (reports available under NDA)</label></li><li><input type="checkbox" id="c2-2" aria-label="Only the fields the workflow needs are shared (minimisation); no full account numbers spoken aloud"><label for="c2-2">Only the fields the workflow needs are shared (minimisation); no full account numbers spoken aloud</label></li><li><input type="checkbox" id="c2-3" aria-label="Retention period for recordings and transcripts is agreed and enforced"><label for="c2-3">Retention period for recordings and transcripts is agreed and enforced</label></li><li><input type="checkbox" id="c2-4" aria-label="Access to recordings is role-based and logged"><label for="c2-4">Access to recordings is role-based and logged</label></li></ul><h3>Human escalation</h3><ul class="check"><li><input type="checkbox" id="c3-0" aria-label="Every workflow has a named human queue and hours"><label for="c3-0">Every workflow has a named human queue and hours</label></li><li><input type="checkbox" id="c3-1" aria-label="Handoffs carry the transcript, language and promised next step"><label for="c3-1">Handoffs carry the transcript, language and promised next step</label></li><li><input type="checkbox" id="c3-2" aria-label="Customers can ask for a person at any time"><label for="c3-2">Customers can ask for a person at any time</label></li></ul><h3>Audit and monitoring</h3><ul class="check"><li><input type="checkbox" id="c4-0" aria-label="Every call is recorded and transcribed"><label for="c4-0">Every call is recorded and transcribed</label></li><li><input type="checkbox" id="c4-1" aria-label="A weekly QA sample is reviewed by Operations and Compliance"><label for="c4-1">A weekly QA sample is reviewed by Operations and Compliance</label></li><li><input type="checkbox" id="c4-2" aria-label="Complaint and escalation rates are reported per workflow and language"><label for="c4-2">Complaint and escalation rates are reported per workflow and language</label></li><li><input type="checkbox" id="c4-3" aria-label="Incident process and contacts are agreed before go-live"><label for="c4-3">Incident process and contacts are agreed before go-live</label></li></ul>
+  <p class="note" id="progress"></p>
+
+  <h2>4. Who approves what</h2>
+  <div class="scroll"><table><tr><th>Decision</th><th>Accountable</th><th>Consulted</th></tr>
+    <tr><td>Scope and script</td><td>Chief Compliance Officer</td><td>Product, Operations, Legal</td></tr>
+    <tr><td>Data sharing and residency</td><td>CISO / DPO</td><td>IT, Legal</td></tr>
+    <tr><td>Vendor risk assessment</td><td>Chief Risk Officer</td><td>CISO, Procurement</td></tr>
+    <tr><td>Go-live and holdout design</td><td>Head of Product / Digital</td><td>Operations, Finance</td></tr>
+    <tr><td>Scale-up after the first rollout</td><td>Business head</td><td>Finance, Risk</td></tr>
+  </table></div>
+
+  <div class="end">
+    <h2>Review it with our security team</h2>
+    <p>We’ll walk through the checklist, share certification reports under NDA and answer your vendor questionnaire.</p>
+    <a class="btn" href="lp/index.html" data-lp>Book a workflow demo</a>
+  </div>
+</main>
+<footer class="wrap">Swarika Voice Agents · exercise whitepaper for an ABM campaign. Not legal advice. Product facts from swarika.example/products/voice-agents · <a href="../index.html">ABM plan</a></footer>
+<script>
+(function(){
+var DOC = "whitepaper";
+
+var ACC = {"VA-22":{"name":"Shriram Finance","short":"Shriram Finance","slug":"shriram-finance","group":"lend","seg":"nbfc","langs":"Tamil, Telugu, Hindi"},"VA-24":{"name":"Cholamandalam Investment and Finance","short":"Chola","slug":"cholamandalam-investment-and-finance","group":"lend","seg":"nbfc","langs":"Tamil, Telugu, Kannada"},"VA-28":{"name":"Mahindra & Mahindra Financial Services","short":"Mahindra Finance","slug":"mahindra-and-mahindra-financial-services","group":"lend","seg":"nbfc","langs":"Hindi, Marathi, Telugu"},"VA-21":{"name":"Bajaj Finance","short":"Bajaj Finance","slug":"bajaj-finance","group":"lend","seg":"nbfc","langs":"Hindi, Marathi, Tamil"},"VA-17":{"name":"Equitas Small Finance Bank","short":"Equitas","slug":"equitas-small-finance-bank","group":"lend","seg":"sfb","langs":"Tamil, Telugu"},"VA-19":{"name":"Ujjivan Small Finance Bank","short":"Ujjivan","slug":"ujjivan-small-finance-bank","group":"lend","seg":"sfb","langs":"Kannada, Bengali, Hindi"},"VA-26":{"name":"Muthoot Finance","short":"Muthoot","slug":"muthoot-finance","group":"lend","seg":"nbfc","langs":"Malayalam, Tamil, Telugu"},"VA-15":{"name":"AU Small Finance Bank","short":"AU SFB","slug":"au-small-finance-bank","group":"lend","seg":"sfb","langs":"Hindi, Marathi, Gujarati"},"VA-29":{"name":"L&T Finance","short":"L&T Finance","slug":"landt-finance","group":"lend","seg":"nbfc","langs":"Hindi, Marathi, Telugu"},"VA-31":{"name":"HDB Financial Services","short":"HDB Financial","slug":"hdb-financial-services","group":"lend","seg":"nbfc","langs":"Hindi, Tamil, Marathi"},"VA-32":{"name":"Piramal Finance","short":"Piramal Finance","slug":"piramal-finance","group":"lend","seg":"nbfc","langs":"Hindi, Marathi, Telugu"},"VA-18":{"name":"Suryoday Small Finance Bank","short":"Suryoday","slug":"suryoday-small-finance-bank","group":"lend","seg":"sfb","langs":"Marathi, Tamil, Odia"},"VA-20":{"name":"Jana Small Finance Bank","short":"Jana SFB","slug":"jana-small-finance-bank","group":"lend","seg":"sfb","langs":"Kannada, Hindi, Tamil"},"VA-25":{"name":"Tata Capital","short":"Tata Capital","slug":"tata-capital","group":"lend","seg":"nbfc","langs":"Hindi, Marathi, Tamil"},"VA-13":{"name":"Bandhan Bank","short":"Bandhan","slug":"bandhan-bank","group":"lend","seg":"bank","langs":"Bengali, Hindi"},"VA-27":{"name":"Aditya Birla Capital","short":"Aditya Birla Capital","slug":"aditya-birla-capital","group":"lend","seg":"nbfc","langs":"Hindi, Marathi"},"VA-30":{"name":"Bajaj Housing Finance","short":"Bajaj Housing Finance","slug":"bajaj-housing-finance","group":"lend","seg":"nbfc","langs":"Hindi, Marathi"},"VA-23":{"name":"LIC Housing Finance","short":"LIC Housing Finance","slug":"lic-housing-finance","group":"lend","seg":"nbfc","langs":"Hindi, Marathi, Telugu"},"VA-01":{"name":"State Bank of India","short":"SBI","slug":"state-bank-of-india","group":"lend","seg":"psu","langs":"Hindi + every major language"},"VA-02":{"name":"Bank of Baroda","short":"Bank of Baroda","slug":"bank-of-baroda","group":"lend","seg":"psu","langs":"Gujarati, Hindi"},"VA-06":{"name":"HDFC Bank","short":"HDFC Bank","slug":"hdfc-bank","group":"lend","seg":"bank","langs":"Hindi, Tamil, Marathi"},"VA-07":{"name":"ICICI Bank","short":"ICICI Bank","slug":"icici-bank","group":"lend","seg":"bank","langs":"Hindi, Marathi, Gujarati"},"VA-08":{"name":"Axis Bank","short":"Axis Bank","slug":"axis-bank","group":"lend","seg":"bank","langs":"Hindi, Marathi, Tamil"},"VA-10":{"name":"IndusInd Bank","short":"IndusInd","slug":"indusind-bank","group":"lend","seg":"bank","langs":"Hindi, Tamil, Marathi"},"VA-11":{"name":"IDFC FIRST Bank","short":"IDFC FIRST","slug":"idfc-first-bank","group":"lend","seg":"bank","langs":"Hindi, Tamil, Marathi"},"VA-16":{"name":"Capital Small Finance Bank","short":"Capital SFB","slug":"capital-small-finance-bank","group":"lend","seg":"sfb","langs":"Punjabi, Hindi"},"VA-03":{"name":"Punjab National Bank","short":"PNB","slug":"punjab-national-bank","group":"lend","seg":"psu","langs":"Hindi, Punjabi"},"VA-04":{"name":"Canara Bank","short":"Canara Bank","slug":"canara-bank","group":"lend","seg":"psu","langs":"Kannada, Tamil, Telugu"},"VA-05":{"name":"Union Bank of India","short":"Union Bank","slug":"union-bank-of-india","group":"lend","seg":"psu","langs":"Hindi, Marathi, Telugu"},"VA-12":{"name":"Federal Bank","short":"Federal Bank","slug":"federal-bank","group":"lend","seg":"bank","langs":"Malayalam, Tamil"},"VA-14":{"name":"RBL Bank","short":"RBL","slug":"rbl-bank","group":"lend","seg":"bank","langs":"Hindi, Marathi, Tamil"},"VA-09":{"name":"Kotak Mahindra Bank","short":"Kotak","slug":"kotak-mahindra-bank","group":"lend","seg":"bank","langs":"Hindi, Marathi"},"VA-33":{"name":"Life Insurance Corporation of India","short":"LIC","slug":"life-insurance-corporation-of-india","group":"life","seg":"life","langs":"Hindi + every major language"},"VA-35":{"name":"SBI Life","short":"SBI Life","slug":"sbi-life","group":"life","seg":"life","langs":"Hindi, Bengali, Tamil"},"VA-43":{"name":"Go Digit General Insurance","short":"Go Digit","slug":"go-digit-general-insurance","group":"gi","seg":"gi","langs":"Hindi, Kannada, Telugu"},"VA-34":{"name":"HDFC Life","short":"HDFC Life","slug":"hdfc-life","group":"life","seg":"life","langs":"Hindi, Marathi, Tamil"},"VA-36":{"name":"Axis Max Life","short":"Axis Max Life","slug":"axis-max-life","group":"life","seg":"life","langs":"Hindi, Punjabi, Marathi"},"VA-37":{"name":"ICICI Prudential Life","short":"ICICI Prudential Life","slug":"icici-prudential-life","group":"life","seg":"life","langs":"Hindi, Marathi, Gujarati"},"VA-42":{"name":"Bajaj General Insurance","short":"Bajaj General","slug":"bajaj-general-insurance","group":"gi","seg":"gi","langs":"Hindi, Marathi, Telugu"},"VA-44":{"name":"HDFC ERGO","short":"HDFC ERGO","slug":"hdfc-ergo","group":"gi","seg":"gi","langs":"Hindi, Marathi, Tamil"},"VA-45":{"name":"ICICI Lombard","short":"ICICI Lombard","slug":"icici-lombard","group":"gi","seg":"gi","langs":"Hindi, Marathi, Gujarati"},"VA-41":{"name":"ACKO General Insurance","short":"ACKO","slug":"acko-general-insurance","group":"gi","seg":"gi","langs":"Hindi, Kannada"},"VA-38":{"name":"Tata AIA Life","short":"Tata AIA","slug":"tata-aia-life","group":"life","seg":"life","langs":"Hindi, Marathi, Tamil"},"VA-40":{"name":"Canara HSBC Life","short":"Canara HSBC Life","slug":"canara-hsbc-life","group":"life","seg":"life","langs":"Kannada, Hindi, Tamil"},"VA-46":{"name":"Tata AIG General Insurance","short":"Tata AIG","slug":"tata-aig-general-insurance","group":"gi","seg":"gi","langs":"Hindi, Marathi, Tamil"},"VA-47":{"name":"Aditya Birla Health Insurance","short":"Aditya Birla Health","slug":"aditya-birla-health-insurance","group":"health","seg":"health","langs":"Hindi, Marathi"},"VA-48":{"name":"Care Health Insurance","short":"Care Health","slug":"care-health-insurance","group":"health","seg":"health","langs":"Hindi, Punjabi"},"VA-50":{"name":"Niva Bupa Health Insurance","short":"Niva Bupa","slug":"niva-bupa-health-insurance","group":"health","seg":"health","langs":"Hindi, Tamil"},"VA-39":{"name":"Kotak Mahindra Life","short":"Kotak Life","slug":"kotak-mahindra-life","group":"life","seg":"life","langs":"Hindi, Marathi"},"VA-49":{"name":"ManipalCigna Health Insurance","short":"ManipalCigna","slug":"manipalcigna-health-insurance","group":"health","seg":"health","langs":"Kannada, Hindi"}};
+var qs = new URLSearchParams(location.search), A = ACC[(qs.get("acct") || "").toUpperCase()] || null, P = qs.get("p") || "";
+window.dataLayer = window.dataLayer || [];
+if (A) { var pr = document.getElementById("prep"); pr.textContent = "Prepared for " + A.name; pr.classList.add("show");
+  document.querySelectorAll("[data-lp]").forEach(function (el) { el.href = "lp/" + A.slug + "/?acct=" + (qs.get("acct") || "").toUpperCase() + (P ? "&p=" + P : "") + "&utm_source=" + DOC + "&utm_medium=referral" + (el.hasAttribute("data-book") ? "#book" : ""); }); }
+
+var boxes = document.querySelectorAll(".check input"), KEY = "va_wp_checks";
+var saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+function prog() { var n = 0; boxes.forEach(function(b){ if (b.checked) n++; }); document.getElementById("progress").textContent = n + " of " + boxes.length + " checks done."; }
+boxes.forEach(function(b){ b.checked = !!saved[b.id]; b.addEventListener("change", function(){ saved[b.id] = b.checked; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} prog(); }); });
+prog();
+dataLayer.push({ event: "whitepaper_view", account_id: A ? qs.get("acct") : null, persona: P || null, score_points: 4 });
+})();
+</script>
+</body></html>

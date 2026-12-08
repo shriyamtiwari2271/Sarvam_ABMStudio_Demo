@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swarika Voice Agents for Lenders</title>
+<meta name="description" content="Voice agents that call opted-in loan applicants about pending documents, in 11 Indian languages and English, and hand off to your team with full context.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf8f4;
+    --surface: #ffffff;
+    --ink: #15171f;
+    --ink-2: #4a4f5c;
+    --ink-3: #7a7f8c;
+    --line: #e7e3da;
+    --accent: #d9541e;
+    --accent-ink: #ffffff;
+    --accent-soft: #fbe9e0;
+    --teal: #0f6e66;
+    --teal-soft: #e1f1ef;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(21,23,31,.04), 0 8px 24px rgba(21,23,31,.06);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+  /* Header */
+  header { border-bottom: 1px solid var(--line); background: var(--bg); position: sticky; top: 0; z-index: 10; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { font-weight: 700; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
+  .brand .dot { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, var(--accent), #f39a4c); }
+  .brand small { font-weight: 500; color: var(--ink-3); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 10px;
+    padding: 14px 22px; font: 600 16px/1 Inter, system-ui, sans-serif; cursor: pointer;
+    text-decoration: none; transition: transform .08s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn:hover { background: #c4471a; box-shadow: 0 6px 18px rgba(217,84,30,.25); }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible, input:focus-visible, select:focus-visible, .chip input:focus-visible + span { outline: 3px solid #f6b48f; outline-offset: 2px; }
+  .btn-sm { padding: 10px 16px; font-size: 14px; }
+
+  /* Hero */
+  .hero { padding: 64px 0 40px; }
+  .hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
+  .eyebrow {
+    display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--accent); background: var(--accent-soft); padding: 6px 10px; border-radius: 999px;
+  }
+  h1 {
+    font-family: "Instrument Serif", Georgia, serif; font-weight: 400;
+    font-size: clamp(38px, 5.2vw, 60px); line-height: 1.04; letter-spacing: -.01em; margin: 18px 0 18px;
+  }
+  h1 em { color: var(--accent); }
+  .lede { font-size: 19px; color: var(--ink-2); max-width: 36em; margin: 0 0 28px; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .cta-note { font-size: 14px; color: var(--ink-3); }
+  .proof-strip { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 28px; padding: 0; list-style: none; font-size: 14px; color: var(--ink-2); }
+  .proof-strip li::before { content: "✓"; color: var(--teal); font-weight: 700; margin-right: 6px; }
+
+  /* Call card */
+  .call {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .call-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
+  .live { display: inline-flex; align-items: center; gap: 6px; color: var(--teal); font-weight: 600; }
+  .live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  @media (prefers-reduced-motion: reduce) { .live::before { animation: none; } html { scroll-behavior: auto; } }
+  .turns { padding: 16px 18px 6px; display: grid; gap: 12px; }
+  .turn { max-width: 88%; padding: 10px 14px; border-radius: 12px; font-size: 14.5px; }
+  .turn b { display: block; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 2px; }
+  .turn.agent { background: #f4f2ed; }
+  .turn.caller { background: var(--accent-soft); justify-self: end; }
+  .turn .tr { display: block; color: var(--ink-3); font-size: 13px; margin-top: 4px; font-style: italic; }
+  .handoff {
+    margin: 8px 18px 18px; padding: 12px 14px; border-radius: 12px; background: var(--teal-soft); color: var(--teal);
+    font-size: 13.5px; display: grid; gap: 4px;
+  }
+  .handoff strong { font-size: 12px; letter-spacing: .05em; text-transform: uppercase; }
+
+  /* Sections */
+  section { padding: 56px 0; }
+  .section-title { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: clamp(30px, 3.6vw, 42px); line-height: 1.1; margin: 0 0 10px; }
+  .section-sub { color: var(--ink-2); margin: 0 0 32px; max-width: 42em; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: step; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px;
+    background: var(--ink); color: #fff; font-weight: 700; font-size: 14px; margin-bottom: 14px;
+  }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card p { margin: 0; color: var(--ink-2); font-size: 15px; }
+
+  .guardrails { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 28px; padding: 0; list-style: none; }
+  .guardrails li { padding-left: 30px; position: relative; color: var(--ink-2); }
+  .guardrails li strong { color: var(--ink); display: block; }
+  .guardrails li::before {
+    content: ""; position: absolute; left: 0; top: 4px; width: 18px; height: 18px; border-radius: 5px;
+    background: var(--teal-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%230f6e66'%3E%3Cpath d='M8 13.6 4.4 10l-1.4 1.4L8 16.4l9-9L15.6 6z'/%3E%3C/svg%3E") center/14px no-repeat;
+  }
+
+  .quote { background: var(--ink); color: #f2efe8; border-radius: var(--radius); padding: 36px; display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: end; }
+  .quote blockquote { margin: 0; font-family: "Instrument Serif", Georgia, serif; font-size: clamp(24px, 3vw, 32px); line-height: 1.2; }
+  .quote cite { font-style: normal; font-size: 14px; color: #b9b5ab; display: block; margin-top: 14px; }
+
+  /* Form */
+  .form-section { background: #f1ede5; border-top: 1px solid var(--line); }
+  .form-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 48px; align-items: start; }
+  .agenda { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 14px; }
+  .agenda li { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: baseline; color: var(--ink-2); }
+  .agenda span { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  form { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; box-shadow: var(--shadow); }
+  .field { display: grid; gap: 6px; margin-bottom: 16px; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  label, legend { font-size: 14px; font-weight: 600; }
+  input[type=text], input[type=email], select {
+    width: 100%; padding: 12px 14px; border: 1px solid #d6d1c6; border-radius: 10px; background: #fff;
+    font: 16px Inter, system-ui, sans-serif; color: var(--ink);
+  }
+  input[aria-invalid=true], select[aria-invalid=true] { border-color: #c0392b; background: #fff7f6; }
+  .err { color: #b3261e; font-size: 13px; min-height: 0; }
+  fieldset { border: 0; padding: 0; margin: 0 0 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip span {
+    display: inline-block; padding: 7px 12px; border: 1px solid #d6d1c6; border-radius: 999px; font-size: 14px; cursor: pointer; user-select: none;
+  }
+  .chip input:checked + span { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .consent { display: grid; grid-template-columns: 20px 1fr; gap: 10px; font-size: 13.5px; color: var(--ink-2); margin: 6px 0 18px; }
+  .consent input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--accent); }
+  form .btn { width: 100%; }
+  .form-foot { font-size: 12.5px; color: var(--ink-3); margin: 12px 0 0; text-align: center; }
+
+  .success { display: none; text-align: left; }
+  .success.show { display: block; }
+  .success h3 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 32px; margin: 0 0 8px; }
+  .route { margin-top: 16px; padding: 14px; border-radius: 12px; background: var(--teal-soft); color: var(--teal); font-size: 14px; }
+
+  footer { padding: 28px 0 40px; color: var(--ink-3); font-size: 13px; }
+
+  /* Debug / attribution inspector (?debug=1) */
+  #debug { display: none; position: fixed; right: 16px; bottom: 16px; width: min(420px, calc(100vw - 32px)); max-height: 60vh; overflow: auto;
+    background: #0f1117; color: #d7e0ea; border-radius: 12px; padding: 14px; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; z-index: 50; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+  #debug.show { display: block; }
+  #debug h4 { margin: 0 0 8px; font: 600 12px Inter, sans-serif; color: #f6b48f; letter-spacing: .05em; text-transform: uppercase; }
+  #debug pre { margin: 0; white-space: pre-wrap; word-break: break-word; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .hero-grid, .form-grid { grid-template-columns: 1fr; gap: 32px; }
+    .steps { grid-template-columns: 1fr; }
+    .guardrails { grid-template-columns: 1fr; }
+    .quote { grid-template-columns: 1fr; padding: 26px; }
+  }
+  @media (max-width: 520px) {
+    .wrap { padding: 0 16px; }
+    .hero { padding-top: 36px; }
+    .row-2 { grid-template-columns: 1fr; gap: 0; }
+    header .btn-sm { padding: 9px 12px; font-size: 13px; }
+    .brand small { display: none; }
+    .turn { max-width: 96%; }
+    form { padding: 20px; }
+  }
+</style>
+</head>
+<body><div style="background:#15171f;font:500 13px/1.4 Figtree,system-ui,sans-serif;padding:8px 16px"><a href="../index.html" style="color:#f3f1ec;text-decoration:none">← Back to ABM Studio</a></div>
+
+<header>
+  <div class="wrap">
+    <div class="brand"><span class="dot" aria-hidden="true"></span>Swarika <small>Voice Agents</small></div>
+    <a class="btn btn-sm" href="#book" data-cta="header">Book a workflow demo</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow" id="eyebrow">For lenders</span>
+        <h1 id="headline">Every stalled loan application gets a call back, <em>in the borrower's language.</em></h1>
+        <p class="lede" id="lede">Swarika Voice Agents call opted-in applicants about what's still pending: documents, e-sign or KYC. They speak 11 Indian languages and English, send a secure upload link and update your loan system. When a person is needed, they hand off to your team with the full context.</p>
+        <div class="cta-row">
+          <a class="btn" href="#book" data-cta="hero">Book a workflow demo</a>
+          <span class="cta-note">30 minutes · a live call in your borrowers' language</span>
+        </div>
+        <ul class="proof-strip">
+          <li>11 Indian languages + English</li>
+          <li>Under 500ms response</li>
+          <li>Call data stays in India</li>
+          <li>ISO 27001:2022 · SOC 2 Type II</li>
+        </ul>
+      </div>
+
+      <div class="call" aria-label="Sample call transcript">
+        <div class="call-head"><span class="live">Sample call · Hindi</span><span>Application #LN-48213 · 1 document pending</span></div>
+        <div class="turns">
+          <div class="turn agent"><b>Agent</b>Namaste Ravi ji, main aapke two-wheeler loan application ke baare mein call kar rahi hoon. Bas ek cheez baaki hai: aapke PAN card ki photo.
+            <span class="tr">Hello Ravi ji, I'm calling about your two-wheeler loan application. Just one thing is pending: a photo of your PAN card.</span></div>
+          <div class="turn caller"><b>Applicant</b>Haan, maine bheja tha, but upload nahi hua shayad.
+            <span class="tr">Yes, I sent it, but I think it didn't upload.</span></div>
+          <div class="turn agent"><b>Agent</b>Koi baat nahi. Main abhi WhatsApp par ek secure link bhej rahi hoon. Kya aap ise aaj shaam tak upload kar paayenge?
+            <span class="tr">No problem. I'm sending a secure link on WhatsApp now. Could you upload it by this evening?</span></div>
+          <div class="turn caller"><b>Applicant</b>Haan, ho jayega. EMI kitni hogi, woh bhi bata dijiye.
+            <span class="tr">Yes, that works. Also, tell me what the EMI will be.</span></div>
+        </div>
+        <div class="handoff">
+          <strong>Handed to loan officer</strong>
+          EMI question routed with transcript, pending-doc status and preferred language (Hindi). The agent never quotes final terms.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2 class="section-title">How it works</h2>
+      <p class="section-sub">Start with one loan product and one trigger. Your team keeps the conversations that need judgement.</p>
+      <div class="steps">
+        <div class="card step"><h3>An application stalls</h3><p>Your loan system flags an opted-in applicant with something still pending: missing documents, e-sign or KYC.</p></div>
+        <div class="card step"><h3>The agent calls, in their language</h3><p>It explains exactly what's missing, sends a secure upload link and follows the applicant if they switch language mid-call.</p></div>
+        <div class="card step"><h3>Your systems update; people step in</h3><p>Outcomes are written back to your CRM or loan system. Disputes, pricing questions and edge cases go to your team with full context.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top: 8px">
+    <div class="wrap">
+      <h2 class="section-title">Built for regulated lending</h2>
+      <p class="section-sub">Compliance and IT can review these controls before anything goes live.</p>
+      <ul class="guardrails">
+        <li><strong>Consent and DND respected</strong>Calls go only to applicants who opted in, during calling windows you set.</li>
+        <li><strong>Approved language only</strong>The agent gives your required disclosures as written and never confirms approval or quotes final rates.</li>
+        <li><strong>Human escalation built in</strong>Disputes and judgement calls go to a person with the transcript attached.</li>
+        <li><strong>Data residency and certifications</strong>Call data stays in India on Swarika's own infrastructure. ISO 27001:2022 certified, SOC 2 Type II attested.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section style="padding-top: 8px">
+    <div class="wrap">
+      <div class="quote">
+        <div>
+          <blockquote>"We are reaching more customers with greater relevance, breaking access barriers."</blockquote>
+          <cite>Chief Digital Officer, a large consumer lender</cite>
+        </div>
+        <a class="btn" href="#book" data-cta="proof">Book a workflow demo</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="form-section" id="book">
+    <div class="wrap form-grid">
+      <div>
+        <h2 class="section-title">See it on your own loan journey</h2>
+        <p class="section-sub" style="margin-bottom: 0">A 30-minute working session with a Swarika solutions specialist. No slides first.</p>
+        <ol class="agenda">
+          <li><span>0–10</span>Map one stalled-application journey: trigger, languages, handoff points.</li>
+          <li><span>10–20</span>Hear a live agent call in the language your borrowers use most.</li>
+          <li><span>20–30</span>Size a pilot: volume, systems to connect, security review checklist.</li>
+        </ol>
+      </div>
+
+      <div>
+        <form id="lead-form" novalidate>
+          <div class="row-2">
+            <div class="field">
+              <label for="name">Full name</label>
+              <input id="name" name="name" type="text" autocomplete="name" required>
+              <div class="err" id="err-name"></div>
+            </div>
+            <div class="field">
+              <label for="email">Work email</label>
+              <input id="email" name="email" type="email" autocomplete="email" required>
+              <div class="err" id="err-email"></div>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="company">Company</label>
+              <input id="company" name="company" type="text" autocomplete="organization" required>
+              <div class="err" id="err-company"></div>
+            </div>
+            <div class="field">
+              <label for="role">Your role</label>
+              <select id="role" name="role" required>
+                <option value="">Select…</option>
+                <option>Digital / Product</option>
+                <option>Lending business / Sales</option>
+                <option>Operations / Collections</option>
+                <option>Customer experience / Contact centre</option>
+                <option>Technology / IT / Security</option>
+                <option>Risk / Compliance</option>
+                <option>Other</option>
+              </select>
+              <div class="err" id="err-role"></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="volume">Loan applications per month</label>
+            <select id="volume" name="volume" required>
+              <option value="">Select…</option>
+              <option value="lt5k">Under 5,000</option>
+              <option value="5k-25k">5,000–25,000</option>
+              <option value="25k-100k">25,000–1,00,000</option>
+              <option value="100k+">Over 1,00,000</option>
+            </select>
+            <div class="err" id="err-volume"></div>
+          </div>
+          <fieldset>
+            <legend>Languages your borrowers prefer <span style="font-weight:400;color:var(--ink-3)">(optional)</span></legend>
+            <div class="chips" id="langs"></div>
+          </fieldset>
+          <label class="consent">
+            <input type="checkbox" id="consent" name="consent" required>
+            <span>I agree that Swarika can contact me about this demo. We use these details only to set up and follow up on your request.</span>
+          </label>
+          <div class="err" id="err-consent" style="margin:-10px 0 12px"></div>
+
+          <!-- Attribution: filled by script, sent with the lead -->
+          <input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign">
+          <input type="hidden" name="utm_content"><input type="hidden" name="utm_term"><input type="hidden" name="gclid">
+          <input type="hidden" name="li_fat_id"><input type="hidden" name="acct">
+
+          <button class="btn" type="submit" data-cta="form">Book a workflow demo</button>
+          <p class="form-foot">Demo environment: this form is a mock. Nothing is sent to a server.</p>
+        </form>
+
+        <div class="success" id="success" role="status" aria-live="polite">
+          <div class="card">
+            <h3 id="success-title">Thanks, you're booked in.</h3>
+            <p style="color:var(--ink-2);margin:0" id="success-body"></p>
+            <div class="route" id="success-route"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Swarika Voice Agents · Exercise landing page for an ABM campaign. Product claims are taken from swarika.example/products/voice-agents. Add <code>?debug=1</code> to the URL to inspect attribution.</div>
+</footer>
+
+<div id="debug" aria-hidden="true"><h4>Attribution inspector</h4><pre id="debug-pre"></pre></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Config ----------
+  var CAMPAIGN_PARAMS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "gbraid", "wbraid", "li_fat_id", "acct", "seg"];
+  var FT_KEY = "va_first_touch", LT_KEY = "va_last_touch", TOUCHES_KEY = "va_touches", LEADS_KEY = "va_mock_leads";
+  var ATTRIBUTION_WINDOW_DAYS = 90;
+  var LANGS = ["Hindi", "Tamil", "Telugu", "Bengali", "Marathi", "Gujarati", "Kannada", "Malayalam", "Punjabi", "Odia", "Assamese", "English"];
+  var FREE_MAIL = /@(gmail|yahoo|outlook|hotmail|live|icloud|rediffmail|proton(mail)?|aol|ymail)\./i;
+
+  // Target list from part1-abm/tiered_accounts.csv. In production the CRM matches on email domain;
+  // this mock matches on company name so no domains are guessed.
+  var ACCOUNTS = {
+    "VA-22": ["Shriram Finance", "nbfc", "Wave 1"], "VA-24": ["Cholamandalam Investment and Finance", "nbfc", "Wave 1"],
+    "VA-21": ["Bajaj Finance", "nbfc", "Wave 1"], "VA-17": ["Equitas Small Finance Bank", "sfb", "Wave 1"],
+    "VA-19": ["Ujjivan Small Finance Bank", "sfb", "Wave 1"], "VA-26": ["Muthoot Finance", "nbfc", "Wave 1"],
+    "VA-15": ["AU Small Finance Bank", "sfb", "Wave 1"], "VA-29": ["L&T Finance", "nbfc", "Wave 1"],
+    "VA-31": ["HDB Financial Services", "nbfc", "Wave 1"], "VA-32": ["Piramal Finance", "nbfc", "Wave 1"],
+    "VA-18": ["Suryoday Small Finance Bank", "sfb", "Wave 1"], "VA-20": ["Jana Small Finance Bank", "sfb", "Wave 1"],
+    "VA-13": ["Bandhan Bank", "bank", "Wave 2"], "VA-27": ["Aditya Birla Capital", "nbfc", "Wave 2"],
+    "VA-30": ["Bajaj Housing Finance", "nbfc", "Wave 2"], "VA-23": ["LIC Housing Finance", "nbfc", "Wave 2"],
+    "VA-06": ["HDFC Bank", "bank", "Wave 2"], "VA-07": ["ICICI Bank", "bank", "Wave 2"], "VA-10": ["IndusInd Bank", "bank", "Wave 2"],
+    "VA-12": ["Federal Bank", "bank", "Wave 2"], "VA-14": ["RBL Bank", "bank", "Wave 2"], "VA-09": ["Kotak Mahindra Bank", "bank", "Wave 3"],
+    "VA-16": ["Capital Small Finance Bank", "sfb", "Wave 2"],
+    "VA-01": ["State Bank of India", "bank", "Field sales"], "VA-02": ["Bank of Baroda", "bank", "Field sales"],
+    "VA-03": ["Punjab National Bank", "bank", "Field sales"], "VA-04": ["Canara Bank", "bank", "Field sales"],
+    "VA-05": ["Union Bank of India", "bank", "Field sales"],
+    "VA-08": ["Axis Bank", "bank", "Existing?"], "VA-11": ["IDFC FIRST Bank", "bank", "Existing?"],
+    "VA-25": ["Tata Capital", "nbfc", "Existing?"], "VA-28": ["Mahindra & Mahindra Financial Services", "nbfc", "Existing?"]
+  };
+
+  var SEGMENT_COPY = {
+    nbfc: { eyebrow: "For NBFCs", noun: "loan application" },
+    sfb:  { eyebrow: "For small finance banks", noun: "loan application" },
+    bank: { eyebrow: "For banks", noun: "loan application" }
+  };
+
+  // ---------- Storage helpers (never break the page if storage is blocked) ----------
+  function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+  function write(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+
+  window.dataLayer = window.dataLayer || [];
+  function track(event, data) {
+    var payload = Object.assign({ event: event, ts: new Date().toISOString() }, data || {});
+    window.dataLayer.push(payload);
+    renderDebug();
+  }
+
+  // ---------- Capture attribution ----------
+  var qs = new URLSearchParams(location.search);
+  var now = Date.now();
+  var params = {};
+  CAMPAIGN_PARAMS.forEach(function (k) { var v = qs.get(k); if (v) params[k] = v.slice(0, 200); });
+
+  var referrer = document.referrer || "";
+  var refHost = "";
+  try { refHost = referrer ? new URL(referrer).hostname : ""; } catch (e) {}
+  var external = refHost && refHost !== location.hostname;
+
+  function inferSource() {
+    if (params.utm_source) return { source: params.utm_source, medium: params.utm_medium || "(not set)" };
+    if (params.gclid || params.gbraid || params.wbraid) return { source: "google", medium: "cpc" };
+    if (params.li_fat_id) return { source: "linkedin", medium: "paid_social" };
+    if (external) {
+      if (/google\./.test(refHost)) return { source: "google", medium: "organic" };
+      if (/linkedin\.com|lnkd\.in/.test(refHost)) return { source: "linkedin", medium: "social" };
+      return { source: refHost, medium: "referral" };
+    }
+    return { source: "(direct)", medium: "(none)" };
+  }
+
+  var hasCampaignSignal = Object.keys(params).length > 0 || external;
+  var touch = Object.assign({ at: new Date(now).toISOString(), landing_page: location.pathname, referrer: referrer }, inferSource(), params);
+
+  // First touch: kept for the attribution window, never overwritten inside it.
+  var ft = read(FT_KEY);
+  if (!ft || now - Date.parse(ft.at) > ATTRIBUTION_WINDOW_DAYS * 864e5) { ft = touch; write(FT_KEY, ft); }
+
+  // Last non-direct touch: a direct revisit does not wipe the campaign that brought them.
+  var lt = read(LT_KEY);
+  if (hasCampaignSignal || !lt) { lt = touch; write(LT_KEY, lt); }
+
+  // Touch path (capped) so Sales can see the sequence, e.g. linkedin > email > google brand.
+  var touches = read(TOUCHES_KEY) || [];
+  if (hasCampaignSignal) {
+    touches.push({ at: touch.at, source: touch.source, medium: touch.medium, campaign: touch.utm_campaign || "", content: touch.utm_content || "" });
+    touches = touches.slice(-20);
+    write(TOUCHES_KEY, touches);
+  }
+
+  // ---------- Segment / account personalisation ----------
+  var acct = params.acct && ACCOUNTS[params.acct.toUpperCase()];
+  var seg = (params.seg || (acct && acct[1]) || "").toLowerCase();
+  if (!SEGMENT_COPY[seg] && /nbfc/i.test(params.utm_content || "")) seg = "nbfc";
+  if (!SEGMENT_COPY[seg] && /sfb/i.test(params.utm_content || "")) seg = "sfb";
+  if (SEGMENT_COPY[seg]) document.getElementById("eyebrow").textContent = SEGMENT_COPY[seg].eyebrow;
+  if (acct) document.getElementById("company").value = acct[0];
+
+  // ---------- Language chips ----------
+  var chipsEl = document.getElementById("langs");
+  LANGS.forEach(function (l) {
+    var lab = document.createElement("label"); lab.className = "chip";
+    lab.innerHTML = '<input type="checkbox" name="langs" value="' + l + '"><span>' + l + "</span>";
+    chipsEl.appendChild(lab);
+  });
+
+  // ---------- Behaviour signals ----------
+  var maxScroll = 0;
+  addEventListener("scroll", function () {
+    var h = document.documentElement;
+    var pct = Math.round(100 * (h.scrollTop + innerHeight) / h.scrollHeight);
+    if (pct > maxScroll) {
+      [50, 90].forEach(function (m) { if (maxScroll < m && pct >= m) track("scroll_depth", { percent: m }); });
+      maxScroll = pct;
+    }
+  }, { passive: true });
+
+  document.querySelectorAll("[data-cta]").forEach(function (el) {
+    el.addEventListener("click", function () { track("cta_click", { location: el.getAttribute("data-cta") }); });
+  });
+
+  var form = document.getElementById("lead-form");
+  var started = false;
+  form.addEventListener("focusin", function () { if (!started) { started = true; track("form_start"); } });
+
+  // Fill hidden fields so a real form backend (HubSpot / Salesforce web-to-lead) receives them.
+  var hidden = { utm_source: lt.utm_source || lt.source, utm_medium: lt.utm_medium || lt.medium, utm_campaign: lt.utm_campaign, utm_content: lt.utm_content, utm_term: lt.utm_term, gclid: lt.gclid || ft.gclid, li_fat_id: lt.li_fat_id || ft.li_fat_id, acct: lt.acct || ft.acct };
+  Object.keys(hidden).forEach(function (k) { if (form.elements[k]) form.elements[k].value = hidden[k] || ""; });
+
+  // ---------- Validation ----------
+  function setErr(id, msg) {
+    var input = document.getElementById(id);
+    var err = document.getElementById("err-" + id);
+    if (err) err.textContent = msg || "";
+    if (input) input.setAttribute("aria-invalid", msg ? "true" : "false");
+    return !msg;
+  }
+  function validate() {
+    var ok = true;
+    var v = function (id) { return document.getElementById(id).value.trim(); };
+    ok = setErr("name", v("name").length < 2 ? "Please enter your name." : "") && ok;
+    var email = v("email");
+    ok = setErr("email", !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? "Please enter a valid email." : FREE_MAIL.test(email) ? "Please use your work email so we can prepare for your loan journey." : "") && ok;
+    ok = setErr("company", v("company").length < 2 ? "Please enter your company." : "") && ok;
+    ok = setErr("role", !v("role") ? "Please choose your role." : "") && ok;
+    ok = setErr("volume", !v("volume") ? "Please choose a range." : "") && ok;
+    ok = setErr("consent", !document.getElementById("consent").checked ? "Please agree so we can contact you." : "") && ok;
+    return ok;
+  }
+
+  // ---------- Routing (mirrors the CRM rules in the campaign plan) ----------
+  function norm(s) { return s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, ""); }
+  function matchAccount(company) {
+    var n = norm(company);
+    for (var id in ACCOUNTS) {
+      var a = norm(ACCOUNTS[id][0]);
+      if (n && (a === n || a.indexOf(n) === 0 || n.indexOf(a) === 0)) return { id: id, name: ACCOUNTS[id][0], wave: ACCOUNTS[id][2] };
+    }
+    return null;
+  }
+  function route(lead) {
+    var m = matchAccount(lead.company);
+    if (m && m.wave === "Existing?") return { queue: "Account management", sla: "Same business day", account: m, note: "Possible existing customer: routed to the account team, not new-logo sales." };
+    if (m && m.wave === "Wave 1") return { queue: "Named AE + SDR for " + m.id, sla: "30 minutes (business hours)", account: m, note: "Wave 1 target account: offer a time slot on the thank-you step and alert the account owner." };
+    if (m) return { queue: "Enterprise SDR queue", sla: "4 business hours", account: m, note: m.wave + " account: SDR qualifies before AE." };
+    if (lead.volume === "lt5k") return { queue: "Self-serve nurture", sla: "Automated email", account: null, note: "Below the enterprise threshold: send the 'Start building' self-serve path and nurture." };
+    return { queue: "Inbound SDR queue", sla: "1 business day", account: null, note: "Not on the target list: SDR checks fit (BFSI, volume, role)." };
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!validate()) { track("form_error"); var bad = form.querySelector("[aria-invalid=true]"); if (bad) bad.focus(); return; }
+
+    var data = new FormData(form);
+    var lead = {
+      lead_id: "L-" + now.toString(36) + "-" + Math.random().toString(36).slice(2, 6),
+      submitted_at: new Date().toISOString(),
+      name: data.get("name").trim(), email: data.get("email").trim(), company: data.get("company").trim(),
+      role: data.get("role"), volume: data.get("volume"), languages: data.getAll("langs"),
+      consent: true,
+      attribution: {
+        first_touch: ft, last_touch: lt, touch_path: touches,
+        hidden_fields: hidden,
+        session: { landing_page: location.href, max_scroll_pct: maxScroll, seconds_on_page: Math.round((Date.now() - now) / 1000), viewport: innerWidth + "x" + innerHeight }
+      }
+    };
+    lead.routing = route(lead);
+
+    var leads = read(LEADS_KEY) || []; leads.push(lead); write(LEADS_KEY, leads);
+    // Conversion event for GTM -> Google Ads / LinkedIn. Real optimisation runs on the later
+    // offline "qualified_meeting" upload, keyed on gclid / li_fat_id stored with this lead.
+    track("generate_lead", { lead_id: lead.lead_id, queue: lead.routing.queue, account_id: lead.routing.account ? lead.routing.account.id : null, utm_campaign: hidden.utm_campaign || null });
+    console.log("[mock lead]", lead);
+
+    form.style.display = "none";
+    var first = lead.name.split(/\s+/)[0];
+    document.getElementById("success-title").textContent = "Thanks, " + first + ". Your request is in.";
+    document.getElementById("success-body").textContent = "A solutions specialist will email " + lead.email + " with two time slots and a short prep note for your loan journey.";
+    document.getElementById("success-route").innerHTML = "<strong>Mock routing:</strong> " + lead.routing.queue + " · SLA " + lead.routing.sla + "<br>" + lead.routing.note;
+    document.getElementById("success").classList.add("show");
+    lastLead = lead; renderDebug();
+  });
+
+  // ---------- Debug inspector ----------
+  var lastLead = null;
+  var debugOn = qs.get("debug") === "1";
+  function renderDebug() {
+    if (!debugOn) return;
+    var box = document.getElementById("debug");
+    box.classList.add("show"); box.setAttribute("aria-hidden", "false");
+    document.getElementById("debug-pre").textContent = JSON.stringify({
+      first_touch: ft, last_touch: lt, touch_path: touches, hidden_fields: hidden,
+      last_events: window.dataLayer.slice(-5), last_lead: lastLead
+    }, null, 2);
+  }
+
+  track("lp_view", { source: lt.source, medium: lt.medium, campaign: lt.utm_campaign || null, segment: seg || null, account_id: acct ? params.acct.toUpperCase() : null });
+})();
+</script>
+</body>
+</html>

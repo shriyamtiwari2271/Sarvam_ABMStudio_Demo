@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wave 1 Ad Creative</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Devanagari:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f3f1ec; --ink:#15171f; --ink-2:#4a4f5c; --ink-3:#7a7f8c; --line:#e2ded4; --card:#fff; --accent:#d9541e; --teal:#0f6e66; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 Inter, system-ui, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 36px 16px 64px; }
+  h1 { font-family:"Instrument Serif", Georgia, serif; font-weight:400; font-size: clamp(30px,4vw,42px); margin:0 0 6px; }
+  .sub { color:var(--ink-2); margin:0 0 28px; max-width: 46em; }
+  .match { display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 36px; }
+  .match div { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .match b { display:block; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); margin-bottom:4px; }
+  h2 { font-size: 18px; margin: 40px 0 6px; display:flex; gap:10px; align-items:baseline; flex-wrap: wrap; }
+  h2 small { font-weight:500; color:var(--ink-3); font-size: 13px; }
+  .note { color:var(--ink-2); font-size:14px; margin: 0 0 14px; max-width: 52em; }
+  .frame { background:var(--card); border:1px solid var(--line); border-radius:14px; padding: 22px; }
+
+  /* Google SERP */
+  .serp { max-width: 640px; font-family: Arial, Helvetica, sans-serif; }
+  .serp .sp { font-size: 12px; font-weight: 700; color:#202124; margin-bottom: 6px; }
+  .serp .site { display:flex; align-items:center; gap:10px; font-size:14px; color:#202124; }
+  .serp .fav { width:26px; height:26px; border-radius:50%; background:#f1f3f4; display:grid; place-items:center; }
+  .serp .fav i { width:14px; height:14px; border-radius:4px; background: linear-gradient(135deg, var(--accent), #f39a4c); display:block; }
+  .serp .url { font-size:12px; color:#4d5156; }
+  .serp h3 { font-size: 20px; line-height: 1.3; color:#1a0dab; font-weight: 400; margin: 6px 0 4px; }
+  .serp p { margin:0; color:#4d5156; font-size:14px; line-height:1.58; }
+  .serp .links { display:flex; flex-wrap:wrap; gap: 4px 18px; margin-top: 8px; }
+  .serp .links a { color:#1a0dab; font-size:14px; text-decoration:none; }
+
+  /* LinkedIn */
+  .li { max-width: 552px; background:#fff; border:1px solid #e0dfdc; border-radius: 10px; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; overflow:hidden; }
+  .li .hd { display:flex; gap:10px; padding:12px 16px 0; }
+  .li .logo { width:48px; height:48px; border-radius:6px; background: linear-gradient(135deg, var(--accent), #f39a4c); }
+  .li .who b { display:block; font-size:14px; color: rgba(0,0,0,.9); }
+  .li .who span { display:block; font-size:12px; color: rgba(0,0,0,.6); }
+  .li .intro { padding: 10px 16px 12px; font-size:14px; color: rgba(0,0,0,.9); }
+  .li .img { aspect-ratio: 1200 / 627; background: #faf8f4; position:relative; display:grid; grid-template-columns: 1.05fr .95fr; gap: 0; border-top:1px solid #eee; border-bottom:1px solid #eee; }
+  .li .img .l { padding: 6% 5% 6% 6%; display:flex; flex-direction:column; justify-content:center; }
+  .li .img .k { font: 600 clamp(8px,1.6vw,11px)/1 Inter, sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); margin-bottom: 8px; }
+  .li .img .h { font-family:"Instrument Serif", Georgia, serif; font-size: clamp(18px, 4.2vw, 30px); line-height: 1.02; color: var(--ink); }
+  .li .img .h em { color: var(--accent); }
+  .li .img .langs { margin-top: 10px; font: 500 clamp(8px,1.5vw,10.5px)/1.4 Inter, sans-serif; color: var(--ink-2); }
+  .li .img .r { padding: 6% 6% 6% 0; display:flex; flex-direction:column; justify-content:center; gap: 6px; }
+  .li .bub { background:#fff; border:1px solid #e8e4da; border-radius: 10px; padding: 7px 9px; font-size: clamp(8px,1.6vw,11px); line-height:1.35; color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+  .li .bub.hi { font-family: "Noto Sans Devanagari", Inter, sans-serif; }
+  .li .bub small { display:block; color: var(--ink-3); font-size: .9em; margin-top: 2px; font-family: Inter, sans-serif; }
+  .li .bub.handoff { background: #e1f1ef; border-color: #c9e5e1; color: var(--teal); font-weight: 600; }
+  .li .ft { display:flex; align-items:center; justify-content:space-between; gap: 12px; padding: 10px 16px 14px; background:#f9fafb; }
+  .li .ft b { display:block; font-size:14px; color: rgba(0,0,0,.9); }
+  .li .ft span { font-size:12px; color: rgba(0,0,0,.6); }
+  .li .btn { border:1px solid #0a66c2; color:#0a66c2; border-radius: 999px; padding: 6px 16px; font-weight:600; font-size: 14px; white-space: nowrap; }
+
+  /* Email */
+  .mail { max-width: 640px; font-size: 14.5px; }
+  .mail .meta { display:grid; grid-template-columns: 70px 1fr; gap: 4px 12px; font-size: 13px; color: var(--ink-2); padding-bottom: 12px; border-bottom:1px solid var(--line); margin-bottom: 14px; }
+  .mail .meta b { color: var(--ink-3); font-weight: 500; }
+  .mail p { margin: 0 0 12px; }
+  .mail .tok { background:#fbe9e0; border-radius:4px; padding: 0 4px; color: #a63d12; font-weight:500; }
+  .mail a.cta { color: var(--accent); font-weight: 600; }
+
+  table.spec { border-collapse: collapse; width: 100%; font-size: 13.5px; margin-top: 14px; }
+  .tw { overflow-x: auto; }
+  table.spec th, table.spec td { text-align:left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.spec th { color: var(--ink-3); font-weight: 600; white-space: nowrap; }
+  table.spec td.n { font-variant-numeric: tabular-nums; color: var(--ink-3); white-space: nowrap; }
+  code { font: 12.5px ui-monospace, Consolas, monospace; word-break: break-all; }
+
+  @media (max-width: 760px) { .match { grid-template-columns: 1fr; } .frame { padding: 14px; } }
+</style>
+</head>
+<body><div style="background:#15171f;font:500 13px/1.4 Figtree,system-ui,sans-serif;padding:8px 16px"><a href="../index.html" style="color:#f3f1ec;text-decoration:none">← Back to ABM Studio</a></div>
+<main>
+  <h1>Wave 1 creative: loan application follow-up</h1>
+  <p class="sub">Three touches that carry the same promise, proof and call to action as the landing page. A buyer who sees the LinkedIn ad, searches on Google and then gets the email meets one story told three ways.</p>
+
+  <div class="match">
+    <div><b>Promise</b>Every stalled loan application gets a call back, in the borrower's language.</div>
+    <div><b>Proof</b>11 Indian languages + English · human handoff with context · call data stays in India · ISO 27001 / SOC 2 Type II</div>
+    <div><b>One CTA</b>Book a workflow demo: 30 minutes, with a live call in your borrowers' language</div>
+  </div>
+
+  <h2>1 · Google Search: responsive search ad <small>Non-brand, phrase + exact, India</small></h2>
+  <p class="note">Shown with headlines 1, 3 and 6 and descriptions 1 and 2. Headline 1 is pinned so every combination states the workflow. The keyword list and consumer negatives are in the campaign plan.</p>
+  <div class="frame">
+    <div class="serp">
+      <div class="sp">Sponsored</div>
+      <div class="site"><span class="fav"><i></i></span><div>Swarika AI<div class="url">https://www.swarika.example › voice-agents › lenders</div></div></div>
+      <h3>Voice AI for Loan Follow-Ups | Calls in 11 Indian Languages | Book a Workflow Demo</h3>
+      <p>Call opted-in applicants about missing docs, e-sign &amp; KYC in their language. Book a demo. Agents send a secure upload link, update your LOS and hand off to your team with context.</p>
+      <div class="links"><a>How it works</a><a>Security &amp; data residency</a><a>Hear a sample call</a><a>Customer stories</a></div>
+    </div>
+    <div class="tw"><table class="spec">
+      <tr><th>#</th><th>Headline (≤30)</th><th>Chars</th><th>Pin</th></tr>
+      <tr><td>1</td><td>Voice AI for Loan Follow-Ups</td><td class="n">28</td><td>Pos 1</td></tr>
+      <tr><td>2</td><td>Chase Pending Loan Documents</td><td class="n">28</td><td>Pos 1 (alt)</td></tr>
+      <tr><td>3</td><td>Calls in 11 Indian Languages</td><td class="n">28</td><td></td></tr>
+      <tr><td>4</td><td>In Your Borrower's Language</td><td class="n">27</td><td></td></tr>
+      <tr><td>5</td><td>Built for NBFCs &amp; Lenders</td><td class="n">25</td><td></td></tr>
+      <tr><td>6</td><td>Book a Workflow Demo</td><td class="n">20</td><td></td></tr>
+      <tr><td>7</td><td>Human Handoff With Context</td><td class="n">26</td><td></td></tr>
+      <tr><td>8</td><td>Call Data Stays in India</td><td class="n">24</td><td></td></tr>
+      <tr><td>9</td><td>ISO 27001 &amp; SOC 2 Type II</td><td class="n">25</td><td></td></tr>
+      <tr><td>10</td><td>Hindi, Tamil, Marathi &amp; More</td><td class="n">28</td><td></td></tr>
+      <tr><td>11</td><td>Under 500ms Response Time</td><td class="n">25</td><td></td></tr>
+      <tr><td>12</td><td>Updates Your LOS &amp; CRM</td><td class="n">22</td><td></td></tr>
+      <tr><td>13</td><td>Opted-In, Consent-Aware Calls</td><td class="n">29</td><td></td></tr>
+      <tr><td>14</td><td>Pilot on One Loan Product</td><td class="n">25</td><td></td></tr>
+      <tr><td>15</td><td>Swarika Voice Agents</td><td class="n">19</td><td></td></tr>
+      <tr><th>#</th><th>Description (≤90)</th><th>Chars</th><th></th></tr>
+      <tr><td>1</td><td>Call opted-in applicants about missing docs, e-sign &amp; KYC in their language. Book a demo.</td><td class="n">89</td><td></td></tr>
+      <tr><td>2</td><td>Agents send a secure upload link, update your LOS and hand off to your team with context.</td><td class="n">89</td><td></td></tr>
+      <tr><td>3</td><td>11 Indian languages + English, code-mixed speech. Call data stays in India. See it live.</td><td class="n">88</td><td></td></tr>
+      <tr><td>4</td><td>Hear a live call in your borrowers' language and size a pilot in 30 minutes.</td><td class="n">76</td><td></td></tr>
+    </table></div>
+    <p class="note" style="margin-top:12px">Final URL: <code>https://www.swarika.example/voice-agents/lenders?utm_source=google&amp;utm_medium=cpc&amp;utm_campaign=va_w1_search_nonbrand&amp;utm_content={creative}&amp;utm_term={keyword}</code> with auto-tagging on (gclid).</p>
+  </div>
+
+  <h2>2 · LinkedIn: single-image ad <small>Wave-1 NBFC + SFB matched audience, Manager+</small></h2>
+  <p class="note">This is the launch creative and the control (arm A) in A/B test T1. The image carries the language proof, so the headline can stay on the outcome. Arms B (language-led) and C (proof-led) swap only the headline and first line.</p>
+  <div class="frame">
+    <div class="li">
+      <div class="hd"><div class="logo"></div><div class="who"><b>Swarika AI</b><span>Promoted</span></div></div>
+      <div class="intro">Most stalled loan applications are one missing document away from disbursal. The call that recovers them works best in the borrower's language.</div>
+      <div class="img" role="img" aria-label="Ad image: headline 'Every stalled application gets a call back' beside a Hindi call transcript and a handoff note">
+        <div class="l">
+          <div class="k">Swarika Voice Agents</div>
+          <div class="h">Every stalled application gets a call back, <em>in their language.</em></div>
+          <div class="langs">हिन्दी · தமிழ் · తెలుగు · मराठी · বাংলা · ಕನ್ನಡ · +5 · English</div>
+        </div>
+        <div class="r">
+          <div class="bub hi">रवि जी, आपके लोन आवेदन में बस PAN कार्ड की फ़ोटो बाकी है।<small>Ravi ji, only your PAN card photo is pending.</small></div>
+          <div class="bub">Secure upload link sent on WhatsApp ✓</div>
+          <div class="bub handoff">EMI question → loan officer, with transcript</div>
+        </div>
+      </div>
+      <div class="ft"><div><b>Every stalled loan application gets a call back</b><span>swarika.example</span></div><span class="btn">Request demo</span></div>
+    </div>
+    <div class="tw"><table class="spec">
+      <tr><th>Field</th><th>Copy</th><th>Chars</th></tr>
+      <tr><td>Intro text (≤150 visible)</td><td>Most stalled loan applications are one missing document away from disbursal. The call that recovers them works best in the borrower's language.</td><td class="n">143</td></tr>
+      <tr><td>Headline (≤70)</td><td>Every stalled loan application gets a call back</td><td class="n">47</td></tr>
+      <tr><td>CTA button</td><td>Request demo (LinkedIn's closest option to "Book a workflow demo")</td><td class="n"></td></tr>
+      <tr><td>Image</td><td>1200×627. Left: outcome headline + language row. Right: Hindi transcript bubble, upload confirmation, handoff note. Same visual system as the landing page hero.</td><td class="n"></td></tr>
+      <tr><td>Destination</td><td><code>…/voice-agents/lenders?utm_source=linkedin&amp;utm_medium=paid_social&amp;utm_campaign=va_w1_li_nbfc&amp;utm_content=li_si_docchase_v1&amp;seg=nbfc</code></td><td class="n"></td></tr>
+    </table></div>
+  </div>
+
+  <h2>3 · Third channel: SDR email, touch 1 of 3 <small>Triggered when an account warms up on LinkedIn</small></h2>
+  <p class="note">This email goes to named buyers at wave-1 accounts after their company crosses the engagement threshold, so it lands on someone who has already seen the ads. The link carries <code>acct</code>, so the page pre-fills the company and routes the lead to the account owner.</p>
+  <div class="frame">
+    <div class="mail">
+      <div class="meta"><b>From</b><span><span class="tok">SDR name</span>, Swarika AI</span><b>To</b><span><span class="tok">FirstName</span>, Head of Digital Lending, <span class="tok">Company</span></span><b>Subject</b><span>The one-document problem at <span class="tok">Company</span></span><b>Preview</b><span>A call back in the borrower's language, without adding headcount.</span></div>
+      <p>Hi <span class="tok">FirstName</span>,</p>
+      <p>Most loan applications that stall aren't lost. They're waiting on one thing: a PAN photo, an e-sign, a KYC step. Someone just has to call, in a language the applicant is comfortable with.</p>
+      <p>Swarika Voice Agents make that call to opted-in applicants in Hindi, Tamil, Marathi and 8 other Indian languages. They send a secure upload link and update your LOS. Anything that needs judgement goes to your team with the transcript attached. A large consumer lender already uses Swarika across its consumer loan lifecycle.</p>
+      <p>Is it worth 30 minutes to hear a live call on one of your loan journeys? <a class="cta">Book a workflow demo →</a></p>
+      <p><span class="tok">SDR name</span></p>
+      <p style="color:var(--ink-3);font-size:13px">P.S. Calls go only to applicants who opted in, and call data stays in India. That's usually the first question from compliance.</p>
+    </div>
+    <div class="tw"><table class="spec">
+      <tr><th>Sequence</th><th>Timing</th><th>Angle</th></tr>
+      <tr><td>Email 1 (above)</td><td>Day 0, after the account trigger</td><td>The problem + the promise + one CTA</td></tr>
+      <tr><td>LinkedIn connect + call</td><td>Day 2–3</td><td>Same story; ask which loan product has the worst drop-off</td></tr>
+      <tr><td>Email 2</td><td>Day 5</td><td>A 40-second sample call in their region's language (reply-to-get)</td></tr>
+      <tr><td>Email 3</td><td>Day 10</td><td>Security pack for IT/compliance (ISO, SOC 2, data residency) + the same CTA</td></tr>
+    </table></div>
+    <p class="note" style="margin-top:12px">Link: <code>…/voice-agents/lenders?utm_source=sdr_email&amp;utm_medium=email&amp;utm_campaign=va_w1_sdr_seq&amp;utm_content=email1&amp;acct=<span class="tok">AccountID</span></code></p>
+  </div>
+</main>
+</body>
+</html>

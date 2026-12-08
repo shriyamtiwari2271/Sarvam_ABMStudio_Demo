@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Performance and Experiment Dashboard</title>
+<meta name="claude:search" content="Sarvam performance and experiment dashboard built on the assignment's three weeks of Google and LinkedIn data: the data, a diagnosis by audience, suggested A/B tests, a seeded sandbox run with significance and confidence intervals, and a learning log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #f7f7f4; --surface: #fff; --ink: #1f1f1f; --muted: #616161; --line: #e3e3de; --soft: #f1f1ed;
+  --accent: #3333cc; --accent-soft: #e8effc; --saffron: #e6651b; --saffron-soft: #fdeee4; --li: #0a66c2; --google: #e6651b;
+  --armA: #3333cc; --armB: #e6651b; --armC: #496d21;
+  --good: #2e7d32; --warn: #a86400; --bad: #b3362b;
+  --f-display: "Newsreader", Georgia, serif; --f-body: "Figtree", "Segoe UI", system-ui, sans-serif; --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light }
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #121214; --surface: #1b1b1f; --ink: #ececec; --muted: #a3a3a8; --line: #2e2e34; --soft: #232328; --accent: #8f8fff; --accent-soft: #24244a;
+  --saffron: #ff8a45; --saffron-soft: #3a2518; --li: #5aa7f0; --google: #ff8a45; --armA: #8f8fff; --armB: #ff8a45; --armC: #9ccc65;
+  --good: #66c27a; --warn: #f0b44c; --bad: #ff7f70; color-scheme: dark } }
+* { box-sizing: border-box } [hidden] { display: none !important }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--f-body); padding: 20px max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px)) }
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 14px; width: 100% }
+h1 { font: 500 27px/1.15 var(--f-display); margin: 0; letter-spacing: -.01em }
+h2 { font: 600 17px/1.3 var(--f-display); margin: 0 }
+h3 { font: 600 12px var(--f-body); margin: 0; text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
+.top { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: end; justify-content: space-between }
+.brand { display: flex; gap: 12px; align-items: center }
+.mark { width: 32px; height: 32px; border-radius: 50%; flex: none; background: conic-gradient(from 200deg, var(--accent), #6f6fe0, var(--saffron), #f3a26b, var(--accent)); box-shadow: inset 0 0 0 7px var(--bg) }
+.eyebrow { font: 600 11px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--saffron) }
+.src { color: var(--muted); font-size: 12.5px } .src b { color: var(--ink) }
+.nav { display: flex; gap: 2px; border-bottom: 1px solid var(--line); overflow-x: auto }
+.nav a { padding: 9px 14px; color: var(--muted); text-decoration: none; font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap }
+.nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink) }
+.nav .n { font: 500 11px var(--f-mono); margin-left: 6px; color: var(--muted) }
+.steps { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted) }
+.steps b { color: var(--ink) } .steps i { font-style: normal; opacity: .5 }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 12px; min-width: 0 }
+.ph { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between }
+.note { font-size: 12.5px; color: var(--muted); margin: 0 } .muted { color: var(--muted) }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden }
+.kpi { background: var(--surface); padding: 12px 14px; display: grid; gap: 2px; min-width: 0 }
+.kpi .k { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
+.kpi .v { font: 500 21px/1.2 var(--f-mono) } .kpi .s { font-size: 12px; color: var(--muted) }
+.kpi.hl .v { color: var(--accent) }
+@media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+.scroll { overflow: auto; border: 1px solid var(--line); border-radius: 10px }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px }
+th, td { padding: 7px 9px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap }
+th { background: var(--soft); font: 600 11px var(--f-body); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); vertical-align: bottom }
+th.calc, td.calc { background: color-mix(in srgb, var(--accent-soft) 45%, transparent) } th.calc { color: var(--accent) }
+th.l, td.l { text-align: left } td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums }
+tr:last-child td { border-bottom: 0 } tr.tot td { font-weight: 600; background: var(--soft) } tr.ex td { color: var(--muted) }
+td.good { color: var(--good); font-weight: 600 } td.bad { color: var(--bad); font-weight: 600 }
+.pill { display: inline-block; font: 600 11px/1 var(--f-body); padding: 4px 8px; border-radius: 999px; background: var(--soft); color: var(--muted); white-space: nowrap }
+.pill.good { background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good) }
+.pill.warn { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn) }
+.pill.bad { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad) }
+.pill.acc { background: var(--accent-soft); color: var(--accent) }
+.ch { font-size: 11.5px; font-weight: 600 } .ch.li { color: var(--li) } .ch.search { color: var(--google) }
+.btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 7px 14px; cursor: pointer; font: 500 13px var(--f-body) }
+.btn:hover { border-color: var(--ink) } .btn.pri { background: var(--ink); border-color: var(--ink); color: var(--surface) }
+.btn.sm { padding: 4px 10px; font-size: 12px } .btn[disabled] { opacity: .5; cursor: progress }
+.btn.link { border: 0; padding: 0; background: none; color: var(--accent); font-weight: 600 }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+select, input { font: 13px var(--f-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; min-width: 0; width: 100% }
+button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+.bul { margin: 0; padding-left: 18px; display: grid; gap: 5px } .bul li::marker { color: var(--muted) }
+/* diagnosis */
+.fix { display: grid; gap: 6px } .fix div { display: grid; grid-template-columns: 100px 1fr; gap: 10px; align-items: baseline; font-size: 13px }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: 12px }
+.card { border: 1px solid var(--line); border-top: 4px solid var(--muted); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; align-content: start; background: var(--surface) }
+.card.good { border-top-color: var(--good) } .card.warn { border-top-color: var(--warn) } .card.bad { border-top-color: var(--bad) }
+.card-h { display: flex; justify-content: space-between; gap: 8px; align-items: start } .card-h b { font-size: 14.5px; display: block }
+.big { font: 500 24px/1.1 var(--f-mono) } .big small { font: 500 12px var(--f-body); color: var(--muted); margin-left: 6px }
+.fun { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px } .fun div { background: var(--soft); border-radius: 8px; padding: 5px 7px; font-size: 11px; color: var(--muted) }
+.fun b { display: block; font: 500 13px var(--f-mono); color: var(--ink) } .fun b.good { color: var(--good) } .fun b.bad { color: var(--bad) }
+.do { font-size: 13px; border-top: 1px dashed var(--line); padding-top: 8px } .do b { color: var(--ink) }
+/* experiments */
+.exl { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 14px; align-items: start }
+@media (max-width: 900px) { .exl { grid-template-columns: minmax(0, 1fr) } }
+.elist { display: grid; gap: 8px }
+.eitem { display: grid; gap: 4px; text-align: left; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface); color: var(--ink); cursor: pointer; font: inherit }
+.eitem[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 3px 0 0 var(--ink) } .eitem small { color: var(--muted) }
+.stp { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px } .stp:first-of-type { border-top: 0; padding-top: 0 }
+.stp-h { display: flex; gap: 10px; align-items: center } .stp-h .no { width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--surface); display: grid; place-items: center; font: 600 12px var(--f-body); flex: none }
+.stp-h h2 { font-size: 16px }
+.frm { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 10px }
+.frm label { display: grid; gap: 4px; font-size: 11.5px; color: var(--muted); font-weight: 600 }
+.inrow { display: flex; gap: 6px } .inrow .btn { flex: none }
+.base { font-size: 12.5px; color: var(--muted); background: var(--soft); border-radius: 8px; padding: 7px 10px } .base b { color: var(--ink) }
+.pred { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; border: 1px solid var(--line); border-left: 4px solid var(--muted); border-radius: 10px; padding: 9px 12px; font-size: 13px }
+.pred.good { border-left-color: var(--good) } .pred.warn { border-left-color: var(--warn) } .pred.bad { border-left-color: var(--bad) }
+.pred .big { font-size: 20px }
+.verdict { border-radius: 10px; padding: 12px 14px; display: grid; gap: 2px; background: var(--soft); border-left: 4px solid var(--muted) }
+.verdict.good { border-left-color: var(--good); background: color-mix(in srgb, var(--good) 8%, var(--surface)) }
+.verdict.warn { border-left-color: var(--warn); background: color-mix(in srgb, var(--warn) 9%, var(--surface)) }
+.verdict.bad { border-left-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, var(--surface)) }
+.verdict b { font: 600 17px var(--f-display) } .verdict span { font-size: 13px; color: var(--muted) }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px }
+.tile { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px } .tile .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em }
+.tile .v { font: 500 18px/1.25 var(--f-mono) } .tile .s { font-size: 11.5px; color: var(--muted) }
+details.log > summary { cursor: pointer; font-size: 12.5px; color: var(--accent); font-weight: 600 }
+.rlog { margin: 8px 0 0; padding: 10px 12px; list-style: none; display: grid; gap: 4px; font-size: 12px; background: var(--soft); border-radius: 8px }
+.rlog li { display: grid; grid-template-columns: 46px 1fr; gap: 8px } .rlog .ms { font-family: var(--f-mono); color: var(--muted) }
+.pbar { height: 6px; background: var(--soft); border-radius: 999px; overflow: hidden } .pbar i { display: block; height: 100%; background: var(--accent) }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px }
+.ai { white-space: pre-wrap; font-size: 13px; background: var(--accent-soft); border-radius: 10px; padding: 10px 12px }
+.ai .srcn { display: block; margin-top: 6px; font-size: 11.5px; color: var(--muted) }
+.empty { padding: 20px; text-align: center; color: var(--muted) }
+.rm { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 0 4px } .rm:hover { color: var(--bad) }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><div><div class="eyebrow">Sarvam</div><h1>Performance and Experiment Dashboard</h1></div></div>
+    <div class="src" id="src"></div>
+  </header>
+  <nav class="nav" aria-label="Views">
+    <a href="#data" data-tab="data">1 · Data</a>
+    <a href="#diag" data-tab="diag">2 · Diagnosis</a>
+    <a href="#exp" data-tab="exp">3 · Experiments<span class="n" id="nExp"></span></a>
+    <a href="#learn" data-tab="learn">4 · Learnings<span class="n" id="nLearn"></span></a>
+  </nav>
+  <section id="v-data" class="wrap" hidden></section>
+  <section id="v-diag" class="wrap" hidden></section>
+  <section id="v-exp" class="wrap" hidden></section>
+  <section id="v-learn" class="wrap" hidden></section>
+  <p class="note" style="text-align:center">Code calculates · Claude interprets · You decide</p>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+/* dates */
+const D = s => new Date(s + 'T00:00:00Z'), iso = d => d.toISOString().slice(0, 10);
+const addDays = (s, n) => { const d = D(s); d.setUTCDate(d.getUTCDate() + n); return iso(d) };
+const monday = s => { const d = D(s); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return iso(d) };
+const fmtDay = s => D(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const END = '2026-12-06';   // last full day of sandbox data
+/* formats */
+const ok = v => v !== null && v !== undefined && isFinite(v);
+const nf0 = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }), nf1 = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const money = v => ok(v) ? '₹' + nf0.format(v) : '–', int = v => ok(v) ? nf0.format(v) : '–', p1 = v => ok(v) ? nf1.format(v) + '%' : '–', p2 = v => ok(v) ? v.toFixed(2) + '%' : '–';
+const big = v => !ok(v) ? '–' : v >= 1e7 ? '₹' + (v / 1e7).toFixed(2) + ' Cr' : v >= 1e5 ? '₹' + (v / 1e5).toFixed(2) + ' L' : '₹' + nf0.format(v);
+const sgn = (v, d = 1) => ok(v) ? (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(d) + '%' : '–';
+const xx = v => ok(v) ? v.toFixed(1) + '×' : '–';
+const confTxt = p => p > .99 ? '>99%' : p < .01 ? '<1%' : Math.round(p * 100) + '%';
+/* stats */
+const erf = x => { const t = 1 / (1 + 0.3275911 * Math.abs(x)); const y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y };
+const Phi = z => 0.5 * (1 + erf(z / Math.SQRT2));
+const A_ = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239], B_ = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572], C_ = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783], D_ = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+function invPhi(p) { let q, r; if (p < 0.02425) { q = Math.sqrt(-2 * Math.log(p)); return (((((C_[0] * q + C_[1]) * q + C_[2]) * q + C_[3]) * q + C_[4]) * q + C_[5]) / ((((D_[0] * q + D_[1]) * q + D_[2]) * q + D_[3]) * q + 1) }
+  if (p > 1 - 0.02425) return -invPhi(1 - p); q = p - 0.5; r = q * q; return (((((A_[0] * r + A_[1]) * r + A_[2]) * r + A_[3]) * r + A_[4]) * r + A_[5]) * q / (((((B_[0] * r + B_[1]) * r + B_[2]) * r + B_[3]) * r + B_[4]) * r + 1) }
+const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
+const gauss = r => Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(2 * Math.PI * r());
+const pois = (l, r) => { if (l <= 0) return 0; if (l < 30) { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= r() } while (p > L); return k - 1 } return Math.max(0, Math.round(l + Math.sqrt(l) * gauss(r))) };
+const binom = (n, p, r) => { if (n <= 0 || p <= 0) return 0; if (p >= 1) return n; if (n > 80) return Math.max(0, Math.min(n, Math.round(n * p + Math.sqrt(n * p * (1 - p)) * gauss(r)))); let k = 0; for (let i = 0; i < n; i++) if (r() < p) k++; return k };
+const hash = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h };
+
+/* ---------- the assignment's "Ad performance" data: three weeks of Google and LinkedIn, spend in INR ---------- */
+const ASSIGN_CSV = `week,platform,audience,impressions,clicks,spend_inr,platform_leads,crm_leads,qualified_meetings,maturity
+W1,Google,Search_High_Intent,10000,600,42000,32,29,8,mature
+W1,Google,Search_Broad,25000,850,34000,54,40,3,mature
+W1,LinkedIn,ABM_Named_Accounts,18000,180,27000,15,13,5,mature
+W1,LinkedIn,Retargeting,9000,135,13500,16,14,4,mature
+W2,Google,Search_High_Intent,11000,660,44000,34,31,9,mature
+W2,Google,Search_Broad,30000,1200,36000,90,60,3,mature
+W2,LinkedIn,ABM_Named_Accounts,20000,200,30000,16,14,6,mature
+W2,LinkedIn,Retargeting,10000,150,15000,19,16,5,mature
+W3,LinkedIn,ABM_Named_Accounts,5200,51,7800,7,5,0,immature
+W3,Google,Search_High_Intent,0,0,0,0,0,0,no_delivery`;
+
+/* ---------- loader: CSV → one schema, columns matched by alias ---------- */
+const ALIAS = { wk: ['week', 'wk', 'period'], pf: ['platform', 'channel', 'network'], aud: ['audience', 'ad_group', 'adgroup', 'adset', 'ad_set', 'campaign', 'segment'],
+  im: ['impressions', 'impr', 'imps'], lc: ['clicks', 'link_clicks'], sp: ['spend_inr', 'spend', 'cost', 'amount_spent', 'cost_inr'], pl: ['platform_leads', 'leads', 'form_fills', 'conversions'],
+  cl: ['crm_leads', 'crm', 'leads_crm'], qm: ['qualified_meetings', 'sqm', 'sqms', 'qm', 'meetings_qualified'], mat: ['maturity', 'status', 'data_status'] };
+const ALN = { wk: 'week', pf: 'platform', aud: 'audience', im: 'impressions', lc: 'clicks', sp: 'spend_inr', pl: 'platform_leads', cl: 'crm_leads', qm: 'qualified_meetings', mat: 'maturity' };
+function parseCSV(text) { const out = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) { const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++ } else q = false } else cur += c }
+    else if (c === '"') q = true; else if (c === ',' || c === '\t') { row.push(cur); cur = '' } else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); out.push(row); row = []; cur = '' } else cur += c }
+  if (cur !== '' || row.length) { row.push(cur); out.push(row) } return out }
+function loadCSV(text) {
+  const lines = parseCSV(String(text || '').trim()); if (lines.length < 2) throw new Error('No data rows found.');
+  const head = lines[0].map(h => h.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''));
+  const col = {}; for (const [k, al] of Object.entries(ALIAS)) { const i = head.findIndex(h => al.includes(h)); if (i >= 0) col[k] = i }
+  const need = ['pf', 'aud', 'im', 'lc', 'sp', 'qm'], miss = need.filter(k => col[k] === undefined);
+  if (miss.length) throw new Error('Missing required columns: ' + miss.map(k => ALN[k]).join(', ') + '.');
+  const num = v => { const s = String(v ?? '').replace(/[₹,\s]/g, ''); if (s === '') return null; const x = parseFloat(s); return isFinite(x) ? x : null };
+  const rows = lines.slice(1).filter(r => r.some(c => String(c).trim())).map((r, i) => { const g = k => col[k] === undefined ? null : r[col[k]];
+    return { id: i + 1, wk: String(g('wk') ?? '').trim() || 'W?', pf: String(g('pf') ?? '').trim(), aud: String(g('aud') ?? '').trim(), im: num(g('im')), lc: num(g('lc')), sp: num(g('sp')),
+      pl: num(g('pl')), cl: num(g('cl')), qm: num(g('qm')), mat: (String(g('mat') ?? '').trim().toLowerCase() || 'mature').replace(/\s+/g, '_') } });
+  return { rows, missing: Object.keys(ALIAS).filter(k => col[k] === undefined).map(k => ALN[k]) };
+}
+
+/* ---------- metrics (shared by every tab) ---------- */
+const F = ['sp', 'im', 'lc', 'pl', 'cl', 'qm'];
+const Z = () => ({ sp: 0, im: 0, lc: 0, pl: 0, cl: 0, qm: 0 });
+const add = (o, x) => { F.forEach(k => o[k] += +x[k] || 0); return o };
+const MX = {
+  sp: { t: 'Spend', f: money, v: o => o.sp, dir: 0 }, im: { t: 'Impressions', f: int, v: o => o.im, dir: 1 }, lc: { t: 'Clicks', f: int, v: o => o.lc, dir: 1 },
+  cpm: { t: 'CPM', f: money, v: o => o.im && o.sp ? o.sp / o.im * 1000 : null, dir: -1 },
+  ctr: { t: 'CTR', f: p2, v: o => o.im ? o.lc / o.im * 100 : null, dir: 1 }, cpc: { t: 'CPC', f: money, v: o => o.lc && o.sp ? o.sp / o.lc : null, dir: -1 },
+  pl: { t: 'Platform leads', f: int, v: o => o.pl, dir: 1 }, c2l: { t: 'Click → lead', f: p1, v: o => o.lc ? o.pl / o.lc * 100 : null, dir: 1 },
+  cl: { t: 'CRM leads', f: int, v: o => o.cl, dir: 1 }, l2c: { t: 'Lead → CRM match', f: p1, v: o => o.pl ? o.cl / o.pl * 100 : null, dir: 1 },
+  cpl: { t: 'Cost per CRM lead', f: money, v: o => o.cl && o.sp ? o.sp / o.cl : null, dir: -1 },
+  qm: { t: 'Qualified meetings', f: int, v: o => o.qm, dir: 1 }, c2q: { t: 'CRM lead → meeting', f: p1, v: o => o.cl ? o.qm / o.cl * 100 : null, dir: 1 },
+  cpqm: { t: 'Cost per qualified meeting', f: money, v: o => o.qm && o.sp ? o.sp / o.qm : null, dir: -1 } };
+const val = (o, k) => { const x = MX[k].v(o); return ok(x) ? x : null };
+const ckOf = pf => /linked/i.test(pf) ? 'linkedin' : 'search';
+const PFC = pf => /linked/i.test(pf) ? '--li' : '--google';
+
+/* ---------- state ---------- */
+const LS = { data: 'sarvam.desk.data.v1', tests: 'sarvam.desk.tests.v1', seed: 'sarvam.desk.seed.v1', tgt: 'sarvam.desk.tgt.v2' };
+const store = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} } };
+const DS = { src: 'Original data', csv: ASSIGN_CSV, rows: [], missing: [], mat: 'mature', grp: 'aud', tgt: 6000, open: null };
+(() => { const saved = null; if (saved) { try { const o = JSON.parse(saved); const L = loadCSV(o.csv); DS.csv = o.csv; DS.src = o.src; DS.rows = L.rows; DS.missing = L.missing; return } catch (e) {} } const L = loadCSV(ASSIGN_CSV); DS.rows = L.rows; DS.missing = L.missing })();
+const ASSIGN_ROWS = loadCSV(ASSIGN_CSV).rows;
+
+/* ---------- analysis: code does all the maths ---------- */
+const counted = x => DS.mat === 'all' ? x.mat !== 'no_delivery' : x.mat === 'mature';
+const wkOrder = w => { const n = parseInt(String(w).replace(/\D/g, ''), 10); return isFinite(n) ? n : 999 };
+function analyse(rows = DS.rows) {
+  const use = rows.filter(counted), tot = Z(); use.forEach(x => add(tot, x));
+  const grp = (rs, key) => { const m = new Map(); rs.forEach(x => { const k = key(x); let g = m.get(k); if (!g) { g = { name: k, pf: x.pf, ck: ckOf(x.pf), m: Z(), rows: [] }; m.set(k, g) } add(g.m, x); g.rows.push(x) }); return [...m.values()] };
+  const aud = grp(use, x => x.aud).map(g => { const wks = [...new Set(g.rows.map(x => x.wk))].sort((a, b) => wkOrder(a) - wkOrder(b)); const byW = w => g.rows.filter(x => x.wk === w).reduce((o, x) => add(o, x), Z());
+    return { ...g, wks, days: Math.max(1, wks.length) * 7, w1: wks.length > 1 ? byW(wks[0]) : null, w2: wks.length > 1 ? byW(wks[wks.length - 1]) : null } });
+  const weeks = [...new Set(rows.map(x => x.wk))].sort((a, b) => wkOrder(a) - wkOrder(b));
+  return { rows, use, tot, aud, weeks, ex: rows.filter(x => !counted(x)), grp };
+}
+const median = a => { const s = a.filter(ok).slice().sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null };
+const r4 = v => ok(v) ? +(+v).toPrecision(4) : null;
+
+
+/* ================= 20-app: the assignment data, diagnosis and suggested tests ================= */
+DS.mat = 'mature';
+const A = analyse(), B = A.tot;
+const CH = { search: { name: 'Google', lag: 10, min: 14 }, linkedin: { name: 'LinkedIn', lag: 14, min: 21 } };
+const WPM = 52 / 12;
+const MATW = [...new Set(A.use.map(x => x.wk))].sort((a, b) => wkOrder(a) - wkOrder(b));
+const nWk = MATW.length || 1, LASTW = A.weeks[A.weeks.length - 1];
+const wkSpan = MATW.length > 1 ? MATW[0] + '–' + MATW[MATW.length - 1] : MATW[0];
+const STEP = {
+  ctr: { t: 'CTR', num: 'lc', den: 'im', cap: .5, noun: 'clicks', test: { linkedin: 'Voice-demo creative vs ROI creative', search: 'New ad headlines vs current' } },
+  c2l: { t: 'Click → lead', num: 'pl', den: 'lc', cap: .5, noun: 'leads', test: { linkedin: '3-field lead form vs current form', search: 'Demo-call landing page vs current page' } },
+  l2c: { t: 'Lead → CRM', num: 'cl', den: 'pl', cap: .5, noun: 'CRM leads', test: { linkedin: 'Job title + account list targeting vs current', search: 'Phrase match + negatives vs broad match' } },
+  c2q: { t: 'CRM → meeting', num: 'qm', den: 'cl', cap: 1, lag: true, noun: 'meetings', test: { linkedin: 'Two qualifying questions on the form vs none', search: 'Two qualifying questions on the form vs none' } },
+  cpqm: { t: 'CPQM', num: 'qm', den: 'sp', lag: true, lower: true, noun: 'meetings', test: { linkedin: 'Account-list bid cap vs current bidding', search: 'Target-CPA bidding vs manual CPC' } } };
+const FUN = ['ctr', 'c2l', 'l2c', 'c2q', 'cpqm'];
+const rateOf = (o, k) => k === 'cpqm' ? (o.qm ? o.sp / o.qm : null) : (o[STEP[k].den] ? o[STEP[k].num] / o[STEP[k].den] : null);
+const fmtK = (k, v) => !ok(v) ? '–' : k === 'cpqm' ? money(v) : k === 'ctr' ? p2(v * 100) : p1(v * 100);
+const pc0 = v => Math.round(v * 100) + '%';
+const round50 = v => Math.max(50, Math.round(v / 50) * 50);
+const chipMat = m => m === 'mature' ? '<span class="pill">mature</span>' : m === 'no_delivery' ? '<span class="pill bad">no delivery</span>' : `<span class="pill warn">${esc(m.replace(/_/g, ' '))}</span>`;
+const chTag = ck => `<span class="ch ${ck}">${CH[ck].name}</span>`;
+
+/* ---------- per-audience facts (mature weeks only) ---------- */
+const CHAN = {}; A.aud.forEach(g => add(CHAN[g.ck] = CHAN[g.ck] || Z(), g.m));
+const AUD = A.aud.map(g => {
+  const m = g.m, latest = A.rows.find(x => x.aud === g.name && x.wk === LASTW && LASTW !== MATW[MATW.length - 1]);
+  const issue = LASTW === MATW[MATW.length - 1] ? null : !latest ? 'missing' : latest.mat === 'no_delivery' ? 'nodel' : latest.mat !== 'mature' ? 'imm' : null;
+  return { name: g.name, pf: g.pf, ck: g.ck, m, w1: g.w1, w2: g.w2, latest, issue,
+    share: m.sp / B.sp, leadShare: m.pl / B.pl, cpqm: val(m, 'cpqm'), ratio: val(m, 'cpqm') / val(B, 'cpqm'),
+    r: { cpm: m.sp / m.im * 1000, ctr: m.lc / m.im, c2l: m.pl / m.lc, l2c: m.cl / m.pl, c2q: m.cl ? m.qm / m.cl : 0 },
+    wkSp: m.sp / nWk, qmMo: m.qm / nWk * WPM } });
+const audOf = n => AUD.find(a => a.name === n) || AUD[0];
+const peerBest = (a, k) => AUD.filter(p => p !== a && p.ck === a.ck && p.r[k] > a.r[k]).sort((x, y) => y.r[k] - x.r[k])[0] || null;
+const bR = k => rateOf(B, k);
+
+function flagsOf(a) {
+  const f = [], bl = bR('l2c'), bq = bR('c2q'), pc = peerBest(a, 'ctr'), chCpc = val(CHAN[a.ck], 'cpc'), cpc = val(a.m, 'cpc');
+  if (a.issue === 'nodel') f.push({ c: 'bad', t: `${LASTW}: no delivery (0 impressions)` });
+  if (a.r.l2c < bl - .05) f.push({ c: 'bad', t: `Lead→CRM ${p1(a.r.l2c * 100)} vs ${p1(bl * 100)} avg` });
+  if (a.r.c2q < bq * .6) f.push({ c: 'bad', t: `CRM→meeting ${p1(a.r.c2q * 100)} vs ${p1(bq * 100)} avg` });
+  if (a.leadShare > a.share * 1.4 && f.length) f.push({ c: 'warn', t: `${pc0(a.leadShare)} of leads on ${pc0(a.share)} of spend` });
+  if (a.ratio <= .8 && a.share < .35) f.push({ c: 'good', t: `Cheapest meetings, on ${pc0(a.share)} of spend` });
+  if (a.r.c2q >= bq * 1.5) f.push({ c: 'good', t: `CRM→meeting ${p1(a.r.c2q * 100)} vs ${p1(bq * 100)} avg` });
+  if (pc && a.r.ctr < pc.r.ctr * .8) f.push({ c: 'warn', t: `CTR ${p2(a.r.ctr * 100)} vs ${p2(pc.r.ctr * 100)} on ${pc.name}` });
+  if (cpc > chCpc * 1.3) f.push({ c: a.ratio <= 1 ? '' : 'warn', t: `CPC ${money(cpc)} vs ${money(chCpc)} ${CH[a.ck].name} avg${a.ratio <= 1 ? ' — fine, CPQM is below avg' : ''}` });
+  if (a.m.qm < 5) f.push({ c: 'warn', t: `Only ${a.m.qm} meetings — CPQM is a rough read` });
+  return f.slice(0, 3);
+}
+function statusOf(a) {
+  const pc = peerBest(a, 'ctr');
+  if (a.issue === 'nodel') return { c: 'bad', t: 'Fix delivery' };
+  if (a.ratio >= 1.75) return { c: 'bad', t: 'Act' };
+  if (a.ratio <= .8 && a.share < .35) return { c: 'good', t: 'Scale' };
+  if (a.r.c2q >= bR('c2q') * 1.5 && pc && a.r.ctr < pc.r.ctr * .8) return { c: 'warn', t: 'Opportunity' };
+  return { c: '', t: 'Healthy' };
+}
+AUD.forEach(a => { a.st = statusOf(a); a.flags = flagsOf(a) });
+
+/* ---------- data issues to fix before testing ---------- */
+function dataIssues() {
+  const out = [];
+  A.rows.filter(x => x.mat === 'no_delivery').forEach(x => out.push({ c: 'bad', k: 'No delivery', t: `<b>${esc(x.aud)} · ${esc(x.wk)}</b> — 0 impressions. Check budget, billing and ad approval.` }));
+  A.rows.filter(x => x.mat !== 'mature' && x.mat !== 'no_delivery').forEach(x => out.push({ c: 'warn', k: 'Immature', t: `<b>${esc(x.aud)} · ${esc(x.wk)}</b> — ${money(x.sp)}, ${int(x.cl)} CRM leads, ${int(x.qm)} meetings so far. Left out until meetings land.` }));
+  if (LASTW !== MATW[MATW.length - 1]) { const miss = AUD.filter(a => a.issue === 'missing').map(a => a.name); if (miss.length) out.push({ c: 'warn', k: 'Missing', t: `<b>${esc(LASTW)}</b> — no rows for ${esc(miss.join(', '))}. Confirm they ran.` }) }
+  const gap = B.pl - B.cl; if (gap > 0) { const top = AUD.slice().sort((x, y) => (y.m.pl - y.m.cl) - (x.m.pl - x.m.cl))[0];
+    out.push({ c: 'warn', k: 'CRM gap', t: `<b>${esc(wkSpan)}</b> — ${int(gap)} of ${int(B.pl)} platform leads (${pc0(gap / B.pl)}) never reached the CRM; ${int(top.m.pl - top.m.cl)} from ${esc(top.name)}.` }) }
+  return out;
+}
+
+/* ---------- suggested tests: the gap to the best peer, sized by the data ---------- */
+function suggest() {
+  const out = [];
+  for (const a of AUD) {
+    if (a.issue === 'nodel' || a.st.t === 'Scale') continue;
+    for (const k of ['ctr', 'c2l', 'l2c', 'c2q']) {
+      const own = a.r[k], bl = bR(k); if (!(own < bl) || !own) continue;
+      const peer = peerBest(a, k), tgt = peer ? peer.r[k] : bl, lift = Math.min(STEP[k].cap, tgt / own - 1);
+      if (lift < .1) continue;
+      const s = { aud: a.name, metric: k, lift: Math.round(lift * 100) / 100, name: STEP[k].test[a.ck], spend: round50(a.wkSp / 7 / 2), conf: 95, lifts: [Math.round(lift * 100) / 100, null], side: 0,
+        why: `${STEP[k].t} ${fmtK(k, own)} vs ${fmtK(k, tgt)} ${peer ? 'on ' + peer.name : 'avg'}` };
+      s.days = d80(s); s.slow = !s.days || s.days > 60; s.gain = a.qmMo * s.lift; s.pri = s.slow ? 0 : s.gain / (s.days / 7);
+      out.push(s) } }
+  return out.sort((x, y) => y.pri - x.pri || (x.days || 999) - (y.days || 999));
+}
+let SUGG = [];
+
+/* ---------- Claude explains (computed facts only) ---------- */
+let SAMP = null; (async () => { try { SAMP = await window.claude?.use?.('sample') } catch (e) { SAMP = null } })();
+const RULE = 'The numbers were computed by code and are correct: quote them, never recompute or invent numbers. Direct, professional tone for a growth-marketing lead. Short lines, no hype, no statistics jargon, no markdown.';
+const ROLE = 'You are a senior B2B performance marketer at Sarvam AI, selling Sarvam Voice Agents to Indian banks, NBFCs and insurers through LinkedIn and Google Search. Meetings lag clicks by 10–14 days; volumes are small.';
+async function ask(out, btn, prompt, fallback) {
+  out.hidden = false;
+  if (!SAMP) { out.innerHTML = esc(fallback) + '<span class="srcn">Written by the page from the computed numbers. Opened in Claude, Claude writes this.</span>'; return }
+  btn.disabled = true; out.textContent = 'Thinking…';
+  try { const res = await SAMP(prompt, { onText: ({ text }) => { out.textContent = text }, modelTier: 'default' }); out.innerHTML = esc(res.text) + '<span class="srcn">Written by Claude from the computed numbers.</span>' }
+  catch (e) { out.innerHTML = esc(fallback) + `<span class="srcn">${e && e.code === 'rate_limited' ? 'Claude is busy' : 'Claude could not respond'}; written by the page.</span>` }
+  btn.disabled = false;
+}
+
+/* ---------- view 1: data ---------- */
+function renderData() {
+  const t = B, cq = val(t, 'cpqm');
+  const kpi = (k, v, s, hl) => `<div class="kpi${hl ? ' hl' : ''}"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`;
+  const w = MATW.map(wk => A.use.filter(x => x.wk === wk).reduce((o, x) => add(o, x), Z()));
+  const chg = [];
+  if (w.length > 1) { const [a, b] = [w[0], w[w.length - 1]];
+    chg.push(`<b>Total</b>: spend ${money(a.sp)} → ${money(b.sp)}, meetings ${a.qm} → ${b.qm}, CPQM ${money(val(a, 'cpqm'))} → ${money(val(b, 'cpqm'))} (${sgn(val(b, 'cpqm') / val(a, 'cpqm') - 1)})`);
+    AUD.filter(x => x.w1 && x.w2).map(x => ({ x, d: Math.abs(x.w2.pl / x.w1.pl - 1) + Math.abs((x.w2.qm - x.w1.qm) / Math.max(1, x.w1.qm)) })).sort((p, q) => q.d - p.d).slice(0, 4).forEach(({ x }) =>
+      chg.push(`<b>${esc(x.name)}</b>: leads ${x.w1.pl} → ${x.w2.pl} (${sgn(x.w2.pl / x.w1.pl - 1, 0)}), meetings ${x.w1.qm} → ${x.w2.qm}`)) }
+  const raw = A.rows.map(x => `<tr class="${x.mat === 'mature' ? '' : 'ex'}"><td class="l">${esc(x.wk)}</td><td class="l"><span class="ch ${ckOf(x.pf)}">${esc(x.pf)}</span></td><td class="l">${esc(x.aud)}</td>
+    ${['im', 'lc', 'sp', 'pl', 'cl', 'qm'].map(k => `<td class="num">${int(x[k])}</td>`).join('')}<td class="l">${chipMat(x.mat)}</td>
+    ${['ctr', 'cpc', 'l2c', 'c2q', 'cpqm'].map(k => `<td class="num calc">${MX[k].f(val(x, k))}</td>`).join('')}</tr>`).join('');
+  const bc = val(B, 'cpqm'), cls = v => !ok(v) ? '' : v <= bc * .8 ? 'good' : v >= bc * 1.3 ? 'bad' : '';
+  const audRow = (name, ck, m, tot) => `<tr class="${tot ? 'tot' : ''}"><td class="l">${name}</td><td class="l">${ck ? chTag(ck) : ''}</td><td class="num">${money(m.sp)}</td><td class="num">${pc0(m.sp / B.sp)}</td>
+    <td class="num">${int(m.im)}</td><td class="num">${int(m.lc)}</td><td class="num">${p2(val(m, 'ctr'))}</td><td class="num">${money(val(m, 'cpc'))}</td><td class="num">${int(m.pl)}</td><td class="num">${int(m.cl)}</td>
+    <td class="num">${p1(val(m, 'l2c'))}</td><td class="num">${int(m.qm)}</td><td class="num">${p1(val(m, 'c2q'))}</td><td class="num ${tot ? '' : cls(val(m, 'cpqm'))}">${money(val(m, 'cpqm'))}</td></tr>`;
+  $('v-data').innerHTML = `
+  <div class="kpis">${kpi('Spend', money(t.sp), wkSpan + ', mature weeks')}${kpi('Qualified meetings', int(t.qm), int(t.cl) + ' CRM leads')}${kpi('CPQM', money(cq), 'primary metric', 1)}${kpi('Lead → CRM', p1(val(t, 'l2c')), int(t.pl) + ' platform leads')}${kpi('CRM → meeting', p1(val(t, 'c2q')), 'meetings ÷ CRM leads')}</div>
+  <p class="note">${esc(LASTW)} is left out of every number: one row is immature, one had no delivery.</p>
+  ${chg.length ? `<div class="panel"><h3>What changed ${esc(MATW[0])} → ${esc(MATW[MATW.length - 1])}</h3><ul class="bul">${chg.map(c => `<li>${c}</li>`).join('')}</ul></div>` : ''}
+  <div class="panel"><div class="ph"><h2>Assignment data · ${A.rows.length} rows</h2><span class="note">As shared. <span style="color:var(--accent)">Blue columns</span> are calculated.</span></div>
+    <div class="scroll"><table><thead><tr><th class="l">Week</th><th class="l">Platform</th><th class="l">Audience</th><th>Impr.</th><th>Clicks</th><th>Spend ₹</th><th>Platform leads</th><th>CRM leads</th><th>Qual. meetings</th><th class="l">Maturity</th>
+    <th class="calc">CTR</th><th class="calc">CPC</th><th class="calc">Lead→CRM</th><th class="calc">CRM→mtg</th><th class="calc">CPQM</th></tr></thead><tbody>${raw}</tbody></table></div></div>
+  <div class="panel"><div class="ph"><h2>By audience · ${esc(wkSpan)}</h2><span class="note">CPQM <span style="color:var(--good)">green</span> ≤ 0.8× blended, <span style="color:var(--bad)">red</span> ≥ 1.3×.</span></div>
+    <div class="scroll"><table><thead><tr><th class="l">Audience</th><th class="l">Channel</th><th>Spend</th><th>Share</th><th>Impr.</th><th>Clicks</th><th>CTR</th><th>CPC</th><th>Leads</th><th>CRM leads</th><th>Lead→CRM</th><th>Meetings</th><th>CRM→mtg</th><th>CPQM</th></tr></thead>
+    <tbody>${AUD.slice().sort((x, y) => y.m.sp - x.m.sp).map(a => audRow(esc(a.name), a.ck, a.m)).join('')}${audRow('Blended', '', B, 1)}</tbody></table></div></div>`;
+}
+
+/* ---------- view 2: diagnosis ---------- */
+function renderDiag() {
+  const iss = dataIssues(), bc = val(B, 'cpqm'), worst = AUD.slice().sort((x, y) => y.ratio - x.ratio)[0], best = AUD.slice().sort((x, y) => x.ratio - y.ratio)[0];
+  const line = `Blended CPQM is ${money(bc)}. ${worst.name} costs ${xx(worst.ratio)} that; ${best.name} is cheapest at ${money(best.cpqm)}.${iss.length ? ' Fix ' + iss.length + ' data issues first.' : ''}`;
+  const order = { 'Fix delivery': 0, Act: 1, Opportunity: 2, Scale: 3, Healthy: 4 };
+  const doLine = a => { const s = SUGG.find(x => x.aud === a.name && !x.slow);
+    return a.st.t === 'Fix delivery' ? 'Restart delivery before any test.' : a.st.t === 'Scale' ? `Raise budget 20–30% a week while CPQM stays under ${money(bc)}.`
+      : a.st.t === 'Act' ? (s ? `Cut junk traffic: ${s.name}.` : 'Cut budget until quality improves.') : a.st.t === 'Opportunity' ? (s ? `Converts best once clicked — ${s.name}.` : 'Lift click-through.') : 'Hold budget; review weekly.' };
+  const card = a => { const s = SUGG.find(x => x.aud === a.name && !x.slow), r = a.r, bq = bR('c2q'), bl = bR('l2c');
+    return `<article class="card ${a.st.c}"><div class="card-h"><div><b>${esc(a.name)}</b>${chTag(a.ck)} <span class="muted" style="font-size:12px">· ${pc0(a.share)} of spend</span></div><span class="pill ${a.st.c}">${a.st.t}</span></div>
+    <div class="big">${money(a.cpqm)}<small>CPQM · ${xx(a.ratio)} blended</small></div>
+    <div class="fun"><div>CTR<b>${p2(r.ctr * 100)}</b></div><div>Lead→CRM<b class="${r.l2c < bl - .05 ? 'bad' : ''}">${p1(r.l2c * 100)}</b></div><div>CRM→mtg<b class="${r.c2q < bq * .6 ? 'bad' : r.c2q >= bq * 1.5 ? 'good' : ''}">${p1(r.c2q * 100)}</b></div></div>
+    ${a.flags.length ? `<ul class="bul">${a.flags.map(f => `<li${f.c ? ` style="color:var(--${f.c})"` : ''}>${esc(f.t)}</li>`).join('')}</ul>` : ''}
+    <div class="do"><b>Do:</b> ${esc(doLine(a))}${s ? ` <button class="btn link" data-sugg="${esc(s.aud)}|${s.metric}">Test →</button>` : ''}</div></article>` };
+  $('v-diag').innerHTML = `
+  <div class="panel"><div class="ph"><h2>${esc(line)}</h2><button class="btn sm" id="askDiag">Ask Claude</button></div><div class="ai" id="aiDiag" hidden></div></div>
+  ${iss.length ? `<div class="panel"><h3>Fix first · data</h3><div class="fix">${iss.map(i => `<div><span class="pill ${i.c}">${i.k}</span><span>${i.t}</span></div>`).join('')}</div></div>` : ''}
+  <div class="cards">${AUD.slice().sort((x, y) => order[x.st.t] - order[y.st.t] || y.ratio - x.ratio).map(card).join('')}</div>`;
+  $('askDiag').onclick = e => {
+    const facts = { blended_cpqm_inr: Math.round(bc), weeks: wkSpan, data_issues: iss.map(i => i.k + ': ' + i.t.replace(/<[^>]+>/g, '')), audiences: AUD.map(a => ({ audience: a.name, channel: CH[a.ck].name, status: a.st.t, spend_share_pct: Math.round(a.share * 100), cpqm_inr: Math.round(a.cpqm), cpqm_vs_blended: r4(a.ratio), ctr_pct: r4(a.r.ctr * 100), lead_to_crm_pct: r4(a.r.l2c * 100), crm_to_meeting_pct: r4(a.r.c2q * 100), flags: a.flags.map(f => f.t), action: doLine(a) })) };
+    ask($('aiDiag'), e.target, `${ROLE} ${RULE} In at most 90 words, four short lines labelled Headline, Fix first, Where money is wasted, This week.\n${JSON.stringify(facts)}`,
+      `Headline: ${line}\nFix first: ${iss.map(i => i.t.replace(/<[^>]+>/g, '')).slice(0, 2).join(' ')}\nWhere money is wasted: ${worst.name} — ${worst.flags.map(f => f.t).join('; ')}.\nThis week: ${AUD.filter(a => a.st.t !== 'Healthy').map(a => a.name + ': ' + doLine(a)).join(' ')}`) };
+}
+
+
+/* ================= 25-exp: design, prediction, seeded sandbox run, verdict, learnings ================= */
+const LSX = { tests: 'sarvam.exp.tests.v2', hist: 'sarvam.exp.hist.v2', sel: 'sarvam.exp.sel.v2' };
+const PHI = 1.3, VOL = { low: .1, med: .2, high: .35 }, VOLT = { low: 'Low', med: 'Medium', high: 'High' }, LET = ['A', 'B', 'C'];
+let TESTS = [], HIST = [], SEL = null;
+const saveX = () => { store.set(LSX.tests, JSON.stringify(TESTS)); store.set(LSX.hist, JSON.stringify(HIST)); store.set(LSX.sel, SEL || '') };
+const chOf = t => CH[audOf(t.aud).ck];
+const armL = t => [0, t.lifts[0] || 0, ...(ok(t.lifts[1]) ? [t.lifts[1]] : [])];
+const lagOf = t => STEP[t.metric].lag ? chOf(t).lag : 0;
+const pTxt = p => !ok(p) ? '–' : p < .001 ? '<0.001' : p.toFixed(3);
+
+/* ---------- prediction (analytic): chance a real lift of this size shows up ---------- */
+function expect(t, s = t.spend) { const r = audOf(t.aud).r, im = s / r.cpm * 1000, lc = im * r.ctr, pl = lc * r.c2l, cl = pl * r.l2c; return { im, lc, pl, cl, qm: cl * r.c2q, sp: s } }
+function power(t, s = t.spend, days = t.days) {
+  const e = expect(t, s), k = armL(t).length - 1, L = t.lifts[0] || 0, st = STEP[t.metric], Dd = Math.max(0, days - lagOf(t));
+  if (!Dd || !L || L <= -1) return 0;
+  const zc = invPhi(1 - (1 - t.conf / 100) / (2 * k)); let v;
+  if (t.metric === 'cpqm') { const mA = e.qm * Dd, mB = mA / (1 + L); v = PHI * (1 / mA + 1 / mB) }
+  else { const pA = audOf(t.aud).r[t.metric], pB = Math.min(.99, pA * (1 + L)), n = e[st.den] * Dd; v = PHI * ((1 - pA) / (n * pA) + (1 - pB) / (n * pB)) }
+  return Phi(Math.abs(Math.log(1 + L)) / Math.sqrt(v) - zc);
+}
+function d80(t) { for (let D = 1; D <= 365; D++) if (power(t, t.spend, D) >= .8) return Math.max(D, chOf(t).min); return null }
+function sp80(t) { if (power(t, 5e6, t.days) < .8) return null; let lo = 1, hi = 5e6; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (power(t, m, t.days) >= .8) hi = m; else lo = m } return round50(hi + 25) }
+
+/* ---------- the sandbox: random assignment of every impression, then a seeded funnel day by day ---------- */
+function simulate(t) {
+  const a = audOf(t.aud), r = a.r, L = armL(t), n = L.length, R = rng((t.seed >>> 0) || 1), vol = VOL[t.vol] || .2, mt = t.metric, lag = CH[a.ck].lag;
+  const mul = (j, k) => k === mt ? 1 + L[j] : 1;
+  const qMul = j => mt === 'cpqm' ? 1 / (1 + L[j]) : mt === 'c2q' ? 1 + L[j] : 1 + (j ? (t.side || 0) : 0);
+  const days = [], tot = L.map(() => Z());
+  for (let d = 1; d <= t.days; d++) {
+    const shock = Math.exp(vol * gauss(R) - vol * vol / 2), ctrS = Math.exp(vol * .6 * gauss(R) - vol * vol * .18), imT = pois(t.spend * n / r.cpm * 1000 * shock, R);
+    let left = imT; const row = [];
+    for (let j = 0; j < n; j++) {
+      const im = j === n - 1 ? left : binom(left, 1 / (n - j), R); left -= im;
+      const an = Math.exp(vol * .3 * gauss(R) - vol * vol * .045);
+      const lc = binom(im, Math.min(.9, r.ctr * ctrS * an * mul(j, 'ctr')), R), pl = binom(lc, Math.min(.95, r.c2l * mul(j, 'c2l')), R),
+        cl = binom(pl, Math.min(.99, r.l2c * mul(j, 'l2c')), R), qm = binom(cl, Math.min(.95, r.c2q * qMul(j)), R);
+      const o = { sp: t.spend, im, lc, pl, cl, qm, ripe: d <= t.days - lag }; row.push(o); add(tot[j], o) }
+    days.push(row) }
+  return { days, tot, n, lag, ripeDays: Math.max(0, t.days - lag) };
+}
+/* ratio of sums per version; variance = max(day-clustered, binomial/Poisson); log-ratio test */
+function cmp(days, j, k) {
+  const st = STEP[k], ds = days.filter(r => !st.lag || r[0].ripe);
+  const S = i => { let N = 0, M = 0; ds.forEach(r => { N += r[i][st.num]; M += r[i][st.den] }); const p = M ? N / M : null, m = ds.length; let c = 0;
+    if (p !== null) ds.forEach(r => { c += (r[i][st.num] - p * r[i][st.den]) ** 2 });
+    const vCl = m > 1 && M ? c * m / (m - 1) / (M * M) : Infinity, vBi = k === 'cpqm' ? N / (M * M) : p * (1 - p) / M; return { N, M, p, v: Math.max(vCl, vBi) } };
+  const a = S(0), b = S(j), sg = st.lower ? -1 : 1, disp = x => k === 'cpqm' ? (x.N ? x.M / x.N : null) : x.p;
+  const o = { a, b, A: disp(a), B: disp(b), k };
+  if (!a.N || !b.N) { o.none = true; return o }
+  o.lr = Math.log(b.p / a.p); o.se = Math.sqrt(a.v / a.p ** 2 + b.v / b.p ** 2); o.z = o.lr / o.se; o.pv = 2 * (1 - Phi(Math.abs(o.z)));
+  o.chg = Math.exp(sg * o.lr) - 1; o.ci = z => [Math.exp(sg * o.lr - z * o.se) - 1, Math.exp(sg * o.lr + z * o.se) - 1]; o.better = sg * o.lr > 0;
+  return o;
+}
+function srmP(ims) { const T = ims.reduce((s, x) => s + x, 0), e = T / ims.length; if (!T) return 1; const X = ims.reduce((s, x) => s + (x - e) ** 2 / e, 0);
+  return ims.length === 2 ? 2 * (1 - Phi(Math.sqrt(X))) : Math.exp(-X / 2) }
+
+function analyseRun(t) {
+  const sim = simulate(t), mt = t.metric, st = STEP[mt], k = sim.n - 1, alpha = (1 - t.conf / 100) / k, zc = invPhi(1 - alpha / 2), minN = st.lag ? 5 : 10;
+  const cs = []; for (let j = 1; j < sim.n; j++) { const c = cmp(sim.days, j, mt); c.j = j; if (!c.none) { [c.lo, c.hi] = c.ci(zc); c.sig = c.pv < alpha } c.enough = !c.none && c.a.N >= minN && c.b.N >= minN; cs.push(c) }
+  const c = cs.slice().sort((x, y) => (y.enough && y.sig && y.better) - (x.enough && x.sig && x.better) || ((y.better ? 1 : -1) * Math.abs(y.z || 0)) - ((x.better ? 1 : -1) * Math.abs(x.z || 0)))[0];
+  const L = LET[c.j], fun = FUN.map(f => { const o = cmp(sim.days, c.j, f); if (!o.none) [o.lo, o.hi] = o.ci(1.96); return o });
+  const g = fun.find(f => f.k === 'c2q'), gc = fun.find(f => f.k === 'cpqm');
+  const guardBad = !st.lag && !g.none && g.chg < -.25 && (g.hi < 0 || (!gc.none && gc.chg > 0));
+  const srm = srmP(sim.tot.map(x => x.im)), De = sim.ripeDays;
+  let v;
+  if (!c.enough) v = { c: 'warn', h: 'Not enough data', s: `${int(Math.min(c.a.N, c.b.N))} ${st.noun} in the smaller version; ${minN} needed${st.lag ? ` from the ${De} days old enough to count` : ''}.`, kind: 'thin' };
+  else if (c.sig && c.better && guardBad) v = { c: 'bad', h: `${L} wins on ${st.t}, but meetings drop — don't roll out`, s: `CRM→meeting ${sgn(g.chg)}, CPQM ${gc.none ? 'n/a' : sgn(gc.chg)}.`, kind: 'guard' };
+  else if (c.sig && c.better) v = { c: 'good', h: `${L} wins`, s: `${st.t} ${sgn(c.chg)} (${t.conf}% CI ${sgn(c.lo)} to ${sgn(c.hi)}). Roll out ${L}.`, kind: 'win' };
+  else if (c.sig) v = { c: 'bad', h: 'Keep A', s: `${L} is worse: ${st.t} ${sgn(c.chg)} (CI ${sgn(c.lo)} to ${sgn(c.hi)}).`, kind: 'lose' };
+  else { const need = Math.ceil(Math.max(1, De || t.days) * (zc / Math.max(.05, Math.abs(c.z))) ** 2) + sim.lag * !!st.lag;
+    v = need > t.days * 3 || Math.abs(c.chg) < .03 ? { c: 'warn', h: 'No real difference', s: `${st.t} ${sgn(c.chg)} — too small to matter at this budget.`, kind: 'flat', need }
+      : { c: 'warn', h: 'No clear winner yet', s: `${st.t} ${sgn(c.chg)} so far — needs ~${need} days in total.`, kind: 'open', need } }
+  const oth = cs.filter(x => x !== c && !x.none).map(x => `${LET[x.j]}: ${st.t} ${sgn(x.chg)}, p ${pTxt(x.pv)}`); if (oth.length) v.s += ' ' + oth.join('; ') + '.';
+  const a = audOf(t.aud), gain = v.kind === 'win' ? a.qmMo * (mt === 'cpqm' ? 1 / (1 + c.chg) - 1 : c.chg) : 0;
+  const next = SUGG.find(s => !s.slow && !(s.aud === t.aud && s.metric === mt) && !TESTS.some(x => x.aud === s.aud && x.metric === s.metric && x.ran));
+  const sc = AUD.find(x => x.st.t === 'Scale' && x.name !== t.aud), nx = next ? `${next.name} (${next.aud})` : sc ? `raise ${sc.name} budget 20–30%` : 'retry a slow idea with more budget';
+  const s8 = sp80(t), d8 = d80(t);
+  const nextLine = v.kind === 'win' ? `Roll out ${L} on ${t.aud}. Then test: ${nx}.` : v.kind === 'guard' ? `Keep A — ${L} brings weaker leads. Next: ${nx}.`
+    : v.kind === 'lose' || v.kind === 'flat' ? `Keep A. Next: ${nx}.`
+    : v.kind === 'open' ? `Run to ~${v.need} days${s8 ? `, or raise spend to ${money(s8)}/day per version` : ''}.` : `Raise spend to ${s8 ? money(s8) : 'more'}/day per version, or run ${d8 ? d8 + ' days' : 'longer'}.`;
+  const bul = [];
+  bul.push(`${st.t}: A ${fmtK(mt, c.A)} → ${L} ${fmtK(mt, c.B)}${c.none ? '' : ` (${sgn(c.chg)}, CI ${sgn(c.lo)} to ${sgn(c.hi)})`}.`);
+  const thinM = gc.none || Math.min(gc.a.N, gc.b.N) < 5;
+  if (!st.lag && !g.none) bul.push(`CRM→meeting ${g.chg < -.25 ? 'fell' : 'held'}: ${fmtK('c2q', g.A)} → ${fmtK('c2q', g.B)}${thinM ? ` — only ${g.a.N + g.b.N} meetings by day ${De}, too few to judge` : ` (days 1–${De})`}.`);
+  else if (st.lag) bul.push(`Meetings counted on days 1–${De} only: A ${c.a.N}, ${L} ${c.b.N}.`);
+  if (gain > 0) bul.push(`If rolled out: ≈ +${gain.toFixed(1)} meetings/month on ${t.aud}, if the rest of the funnel holds.`);
+  else if (!thinM) bul.push(`CPQM: A ${money(gc.A)} → ${L} ${money(gc.B)}.`);
+  return { sim, c, L, fun, v, srm, gain, bul: bul.slice(0, 3), nextLine, zc, alpha, k };
+}
+
+/* ---------- tests ---------- */
+let NID = 1;
+function newTest(s) {
+  const a = audOf(s ? s.aud : AUD[0].name), m = s ? s.metric : 'ctr';
+  const t = { id: 'E' + (NID++), name: s ? s.name : STEP[m].test[a.ck], aud: a.name, metric: m, lifts: s ? [s.lift, null] : [.2, null], side: 0, spend: s ? s.spend : round50(a.wkSp / 7 / 2), days: 0, conf: 95, seed: 17, vol: 'med', ran: false };
+  t.days = d80(t) || CH[a.ck].min * 2; return t;
+}
+function record(t, R) {
+  HIST.unshift({ at: new Date().toISOString(), id: t.id, test: t.name, aud: t.aud, metric: STEP[t.metric].t, seed: t.seed, days: t.days, spend: t.spend, verdict: R.v.h, cls: R.v.c, kind: R.v.kind,
+    chg: R.c.none ? null : r4(R.c.chg), lo: R.c.none ? null : r4(R.c.lo), hi: R.c.none ? null : r4(R.c.hi), p: R.c.none ? null : r4(R.c.pv),
+    cpqmA: R.fun[4].none ? null : Math.round(R.fun[4].A), cpqmB: R.fun[4].none ? null : Math.round(R.fun[4].B), gain: r4(R.gain), learn: R.bul[0], next: R.nextLine });
+  HIST = HIST.slice(0, 200);
+}
+const sel = () => TESTS.find(x => x.id === SEL) || TESTS[0] || null;
+function setupSugg(aud, metric) {
+  let t = TESTS.find(x => x.aud === aud && x.metric === metric);
+  if (!t) { const s = SUGG.find(x => x.aud === aud && x.metric === metric); t = newTest(s); TESTS.push(t) }
+  SEL = t.id; saveX(); location.hash = '#exp'; route();
+}
+
+/* ---------- view 3: experiments ---------- */
+function renderExp() {
+  const t = sel(); if (t) SEL = t.id;
+  const sg = SUGG.map((s, i) => `<tr${s.slow ? ' class="ex"' : ''}><td class="l">${s.slow ? '–' : i + 1}</td><td class="l"><b>${esc(s.name)}</b><br><span class="muted">${esc(s.aud)} · ${CH[audOf(s.aud).ck].name}</span></td><td class="l">${esc(s.why)}</td>
+    <td class="l">${STEP[s.metric].t} <span class="muted">${sgn(s.lift, 0)}</span></td><td class="num">${s.slow ? (s.days ? s.days + ' · too slow' : '>365 · too slow') : s.days}</td><td class="num">${s.slow ? '–' : '+' + s.gain.toFixed(1)}</td>
+    <td>${s.slow ? '' : `<button class="btn sm" data-sugg="${esc(s.aud)}|${s.metric}">${TESTS.some(x => x.aud === s.aud && x.metric === s.metric) ? 'Open' : 'Set up'}</button>`}</td></tr>`).join('');
+  const skip = AUD.filter(a => a.issue === 'nodel' || a.st.t === 'Scale').map(a => `${a.name}: ${a.st.t === 'Scale' ? 'scale budget instead' : 'fix delivery first'}`);
+  const list = TESTS.map(x => { const h = HIST.find(r => r.id === x.id);
+    return `<div style="position:relative"><button class="eitem" data-sel="${x.id}" aria-pressed="${x.id === SEL}"><b>${esc(x.name)}</b><small>${esc(x.aud)} · ${STEP[x.metric].t}</small>
+    ${x.ran && h ? `<span class="pill ${h.cls}" style="justify-self:start">${esc(h.verdict.split(' — ')[0].split(',')[0])}</span>` : '<span class="pill" style="justify-self:start">Not run</span>'}</button>
+    <button class="rm" data-rm="${x.id}" title="Remove test" aria-label="Remove ${esc(x.name)}" style="position:absolute;top:6px;right:6px">×</button></div>` }).join('');
+  $('v-exp').innerHTML = `
+  <div class="panel"><div class="ph"><h2>Suggested tests</h2><span class="note">Lift = gap to the best audience on the same channel. Days = time for an 80% chance to see it.</span></div>
+    <div class="scroll"><table><thead><tr><th class="l">#</th><th class="l">Test</th><th class="l">Why (from the data)</th><th class="l">Judge on</th><th>Days</th><th>Meetings/mo if it works</th><th></th></tr></thead><tbody>${sg}</tbody></table></div>
+    ${skip.length ? `<p class="note">No test for ${esc(skip.join(' · '))}.</p>` : ''}</div>
+  <div class="exl"><div class="elist">${list || '<p class="note">No tests yet.</p>'}<button class="btn" id="addT">+ New test</button></div>
+    <div class="panel" id="xDet">${t ? detailHTML(t) : '<div class="empty">Pick a suggested test or add one.</div>'}</div></div>`;
+  $('addT').onclick = () => { const n = newTest(null); TESTS.push(n); SEL = n.id; saveX(); renderExp(); counts() };
+  if (t) wireDetail(t);
+}
+const audOpts = cur => AUD.map(a => `<option${a.name === cur ? ' selected' : ''}>${esc(a.name)}</option>`).join('');
+const metOpts = cur => FUN.map(k => `<option value="${k}"${k === cur ? ' selected' : ''}>${STEP[k].t}</option>`).join('');
+function detailHTML(t) {
+  const a = audOf(t.aud), r = a.r, side = !STEP[t.metric].lag;
+  return `<section class="stp"><div class="stp-h"><span class="no">1</span><h2>Design</h2></div>
+    <div class="frm">
+      <label style="grid-column:1/-1">Change being tested<input id="fName" value="${esc(t.name)}"></label>
+      <label>Audience<select id="fAud">${audOpts(t.aud)}</select></label>
+      <label>Judge on<select id="fMet">${metOpts(t.metric)}</select></label>
+      <label>Expected change, B (%)<input id="fL1" type="number" step="1" value="${Math.round((t.lifts[0] || 0) * 100)}"></label>
+      <label>Version C (%) · optional<input id="fL2" type="number" step="1" placeholder="none" value="${ok(t.lifts[1]) ? Math.round(t.lifts[1] * 100) : ''}"></label>
+      <label>Spend/day per version (₹)<input id="fSp" type="number" min="50" step="50" value="${t.spend}"></label>
+      <label>Days<input id="fD" type="number" min="1" max="365" value="${t.days}"></label>
+      <label>Confidence<select id="fC">${[90, 95, 99].map(c => `<option${c === t.conf ? ' selected' : ''}>${c}</option>`).join('')}</select></label>
+      ${side ? `<label>Side effect on CRM→mtg (%)<input id="fSide" type="number" step="1" value="${Math.round((t.side || 0) * 100)}"></label>` : ''}
+    </div>
+    <div class="base"><b>Baseline · ${esc(a.name)}, ${esc(wkSpan)}:</b> CPM ${money(r.cpm)} · CTR ${p2(r.ctr * 100)} · Click→lead ${p1(r.c2l * 100)} · Lead→CRM ${p1(r.l2c * 100)} · CRM→meeting ${p1(r.c2q * 100)} · CPQM ${money(a.cpqm)}</div>
+    <div id="xPred">${predHTML(t)}</div></section>
+  <section class="stp"><div class="stp-h"><span class="no">2</span><h2>Run in the sandbox</h2></div>
+    <div class="frm"><label>Seed<span class="inrow"><input id="fSeed" type="number" value="${t.seed}"><button class="btn sm" id="newSeed">New</button></span></label>
+      <label>Day-to-day noise<select id="fVol">${Object.keys(VOL).map(k => `<option value="${k}"${k === t.vol ? ' selected' : ''}>${VOLT[k]}</option>`).join('')}</select></label>
+      <label>&nbsp;<button class="btn pri" id="runBtn">▶ Run experiment</button></label></div>
+    <div class="pbar" id="pbar" hidden><i style="width:0"></i></div>
+    <div id="xLog"></div></section>
+  <div id="xRes">${t.ran ? resultHTML(t, analyseRun(t), false) : ''}</div>`;
+}
+function predHTML(t) {
+  const pw = power(t), e = expect(t), st = STEP[t.metric], De = Math.max(0, t.days - lagOf(t)), d8 = d80(t), s8 = sp80(t), ch = chOf(t);
+  const cls = pw >= .8 ? 'good' : pw >= .5 ? 'warn' : 'bad';
+  const cnt = st.lag ? `~${int(e.cl * De)} CRM leads → ~${nf1.format(e.qm * De)} meetings per version (days 1–${De})` : `~${int(e[st.den] * t.days)} ${st.den === 'im' ? 'impressions' : st.den === 'lc' ? 'clicks' : 'leads'} → ~${int(e[st.num] * t.days)} ${st.noun} per version`;
+  const warn = t.days < ch.min ? ` · ${ch.name} needs ≥${ch.min} days` : '';
+  return `<div class="pred ${cls}"><span>Chance to detect</span><span class="big">${Math.round(pw * 100)}%</span><span class="muted">${cnt} · ${money(t.spend * armL(t).length * t.days)} total${warn}</span>
+    <span>For 80%: ${d8 ? `<b>${d8} days</b>` : '<b>&gt;1 year</b>'}${s8 ? ` or <b>${money(s8)}/day</b> per version` : ''}</span></div>`;
+}
+function resultHTML(t, R, fresh) {
+  const { c, v, L, fun } = R, st = STEP[t.metric], tile = (k, val, s) => `<div class="tile"><div class="k">${k}</div><div class="v">${val}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
+  const row = o => `<tr><td class="l">${STEP[o.k].t}${o.k === t.metric ? ' <span class="pill acc">judged</span>' : ''}</td><td class="num">${fmtK(o.k, o.A)}</td><td class="num">${fmtK(o.k, o.B)}</td>
+    <td class="num ${o.none ? '' : o.pv < .05 ? (o.better ? 'good' : 'bad') : ''}">${o.none ? '–' : sgn(o.chg)}</td><td class="num">${o.none ? '–' : pTxt(o.pv)}</td></tr>`;
+  return `<section class="stp"><div class="stp-h"><span class="no">3</span><h2>Result</h2></div>
+    <div class="verdict ${v.c}"><b>${esc(v.h)}</b><span>${esc(v.s)}</span></div>
+    <div class="tiles">${tile('A · ' + st.t, fmtK(t.metric, c.A), int(c.a.N) + ' ' + st.noun)}${tile(L + ' · ' + st.t, fmtK(t.metric, c.B), int(c.b.N) + ' ' + st.noun)}
+      ${tile('Change', c.none ? '–' : sgn(c.chg), R.k > 1 ? 'best of ' + R.k + ' versions' : '')}${tile(t.conf + '% CI', c.none ? '–' : `${sgn(c.lo, 0)} to ${sgn(c.hi, 0)}`, R.k > 1 ? 'adjusted for ' + R.k + ' versions' : '')}${tile('p-value', c.none ? '–' : pTxt(c.pv), 'bar ' + pTxt(R.alpha))}</div>
+    <div class="scroll"><table><thead><tr><th class="l">Funnel step</th><th>A</th><th>${L}</th><th>Change</th><th>p</th></tr></thead><tbody>${fun.map(row).join('')}</tbody></table></div>
+    <p class="note">Meeting steps use days 1–${R.sim.ripeDays} only (${R.sim.lag}-day lag). Sandbox data from the baseline above; seed ${t.seed}.</p></section>
+  <section class="stp"><div class="stp-h"><span class="no">4</span><h2>Learn</h2><button class="btn sm" id="askExp" style="margin-left:auto">Ask Claude</button></div>
+    <ul class="bul">${R.bul.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
+    <div class="do"><b>Next:</b> ${esc(R.nextLine)}</div><div class="ai" id="aiExp" hidden></div></section>`;
+}
+function logLines(t, R) {
+  const { sim, c, v, srm } = R, st = STEP[t.metric], ims = sim.tot.map((x, j) => LET[j] + ' ' + int(x.im)).join(' · ');
+  return [`Seed ${t.seed} · ${t.days} days · ${sim.n} versions · ${money(t.spend)}/day each`,
+    `Assigned ${int(sim.tot.reduce((s, x) => s + x.im, 0))} impressions at random: ${ims} — split check ${srm < .001 ? 'FAILED' : 'passed'} (p ${pTxt(srm)})`,
+    `Simulated clicks → leads → CRM → meetings for each day · noise ${VOLT[t.vol]}`,
+    `Meetings counted for days 1–${sim.ripeDays} (${sim.lag}-day lag)`,
+    c.none ? `${st.t}: no events to compare` : `${st.t}: A ${fmtK(t.metric, c.A)} vs ${R.L} ${fmtK(t.metric, c.B)} · z ${c.z.toFixed(2)} · p ${pTxt(c.pv)}`,
+    `Verdict: ${v.h}`];
+}
+const logHTML = (lines, open) => `<details class="log"${open ? ' open' : ''}><summary>Execution log</summary><ol class="rlog">${lines.map((l, i) => `<li><span class="ms">${String(i * 120).padStart(4, '0')}ms</span><span>${esc(l)}</span></li>`).join('')}</ol></details>`;
+function wireDetail(t) {
+  const reset = () => { t.ran = false; $('xRes').innerHTML = ''; $('xLog').innerHTML = ''; saveX(); const it = document.querySelector(`.eitem[data-sel="${t.id}"] .pill`); if (it) { it.className = 'pill'; it.textContent = 'Not run' } };
+  const num = (id, d) => { const v = parseFloat($(id).value); return isFinite(v) ? v : d };
+  const read = () => { t.name = $('fName').value.trim() || t.name; t.lifts[0] = num('fL1', 0) / 100; const c2 = $('fL2').value.trim(); t.lifts[1] = c2 === '' || !isFinite(+c2) ? null : +c2 / 100;
+    t.spend = Math.max(50, num('fSp', t.spend)); t.days = Math.max(1, Math.min(365, Math.round(num('fD', t.days)))); t.conf = +$('fC').value; if ($('fSide')) t.side = num('fSide', 0) / 100;
+    t.seed = Math.round(num('fSeed', t.seed)); t.vol = $('fVol').value };
+  $('xDet').querySelectorAll('input,select').forEach(el => { if (el.id === 'fAud' || el.id === 'fMet') return;
+    el.addEventListener('input', () => { read(); reset(); $('xPred').innerHTML = predHTML(t) }) });
+  const swap = () => { const a = audOf($('fAud').value), wasDef = Object.values(STEP).some(s => Object.values(s.test).includes(t.name));
+    read(); t.aud = a.name; t.metric = $('fMet').value; if (wasDef) t.name = STEP[t.metric].test[a.ck]; t.spend = round50(a.wkSp / 7 / 2); t.days = d80(t) || CH[a.ck].min * 2; t.ran = false; saveX(); renderExp() };
+  $('fAud').onchange = swap; $('fMet').onchange = swap;
+  $('newSeed').onclick = () => { $('fSeed').value = Math.floor(Math.random() * 1e6); read(); reset(); };
+  $('runBtn').onclick = () => {
+    read(); const R = analyseRun(t), lines = logLines(t, R), btn = $('runBtn'), bar = $('pbar'), fill = bar.firstElementChild; btn.disabled = true; bar.hidden = false; $('xRes').innerHTML = '';
+    let i = 0; $('xLog').innerHTML = logHTML([], true);
+    const step = () => { i++; $('xLog').innerHTML = logHTML(lines.slice(0, i), true); fill.style.width = Math.round(i / lines.length * 100) + '%';
+      if (i < lines.length) return setTimeout(step, 120);
+      t.ran = true; record(t, R); saveX(); btn.disabled = false; bar.hidden = true; $('xLog').innerHTML = logHTML(lines, false); $('xRes').innerHTML = resultHTML(t, R, true); wireAsk(t, R); counts();
+      const it = document.querySelector(`.eitem[data-sel="${t.id}"] .pill`); if (it) { it.className = 'pill ' + R.v.c; it.textContent = R.v.h.split(' — ')[0].split(',')[0] } };
+    setTimeout(step, 80) };
+  if (t.ran) { const R = analyseRun(t); $('xLog').innerHTML = logHTML(logLines(t, R), false); wireAsk(t, R) }
+}
+function wireAsk(t, R) {
+  const b = $('askExp'); if (!b) return;
+  b.onclick = e => { const facts = { test: t.name, audience: t.aud, judged_on: STEP[t.metric].t, versions: R.sim.n, days: t.days, spend_per_day_per_version_inr: t.spend, seed: t.seed, verdict: R.v.h, detail: R.v.s,
+      funnel: R.fun.map(o => ({ step: STEP[o.k].t, A: o.none ? null : r4(o.k === 'cpqm' ? o.A : o.A * 100), [R.L]: o.none ? null : r4(o.k === 'cpqm' ? o.B : o.B * 100), change_pct: o.none ? null : r4(o.chg * 100), p: o.none ? null : r4(o.pv) })),
+      learnings: R.bul, next: R.nextLine, note: 'Sandbox run on synthetic data generated from the assignment baseline.' };
+    ask($('aiExp'), e.target, `${ROLE} ${RULE} In at most 70 words, three short lines labelled Result, Why, Next. Say once that this is a sandbox prediction.\n${JSON.stringify(facts)}`, `Result: ${R.v.h}. ${R.v.s}\nWhy: ${R.bul.slice(1).join(' ')}\nNext: ${R.nextLine}`) };
+}
+
+/* ---------- view 4: learnings ---------- */
+function renderLearn() {
+  const latest = []; const seen = new Set(); HIST.forEach(h => { if (!seen.has(h.id) && TESTS.some(x => x.id === h.id)) { seen.add(h.id); latest.push(h) } });
+  const wins = HIST.filter(h => h.kind === 'win').length, open = HIST.filter(h => h.kind === 'open' || h.kind === 'thin').length, gain = latest.filter(h => h.kind === 'win').reduce((s, h) => s + (h.gain || 0), 0);
+  const tile = (k, v, s) => `<div class="kpi"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`;
+  const when = s => new Date(s).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  $('v-learn').innerHTML = `
+  <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">${tile('Runs', HIST.length, latest.length + ' tests')}${tile('Winners', wins, 'roll out')}${tile('No answer yet', open, 'run longer or spend more')}${tile('Meetings/month gained', '+' + gain.toFixed(1), 'from latest winning runs')}</div>
+  <div class="panel"><h3>Key learnings · latest run per test</h3>${latest.length ? `<ul class="bul">${latest.map(h => `<li><b>${esc(h.test)}</b> <span class="muted">(${esc(h.aud)})</span> — <span style="color:var(--${h.cls || 'muted'})">${esc(h.verdict)}</span>. ${esc(h.learn)} <span class="muted">Next: ${esc(h.next)}</span></li>`).join('')}</ul>` : '<p class="note">Run a test to start the log.</p>'}</div>
+  <div class="panel"><div class="ph"><h2>Experiment history</h2><span class="acts"><button class="btn sm" id="csvH">Export CSV</button><button class="btn sm" id="clrH">Clear</button></span></div>
+    <div class="scroll"><table><thead><tr><th class="l">When</th><th class="l">Test</th><th class="l">Judged on</th><th>Seed</th><th>Days</th><th class="l">Verdict</th><th>Change</th><th>CI</th><th>p</th><th>CPQM A → B</th></tr></thead>
+    <tbody>${HIST.map(h => `<tr><td class="l">${when(h.at)}</td><td class="l"><b>${esc(h.test)}</b><br><span class="muted">${esc(h.aud)}</span></td><td class="l">${esc(h.metric)}</td><td class="num">${h.seed}</td><td class="num">${h.days}</td>
+      <td class="l"><span class="pill ${h.cls}">${esc(h.verdict.split(' — ')[0])}</span></td><td class="num">${ok(h.chg) ? sgn(h.chg) : '–'}</td><td class="num">${ok(h.lo) ? sgn(h.lo, 0) + ' to ' + sgn(h.hi, 0) : '–'}</td><td class="num">${pTxt(h.p)}</td>
+      <td class="num">${money(h.cpqmA)} → ${money(h.cpqmB)}</td></tr>`).join('') || '<tr><td class="l muted" colspan="10">No runs yet.</td></tr>'}</tbody></table></div></div>`;
+  $('csvH').onclick = () => { const cols = ['at', 'test', 'aud', 'metric', 'seed', 'days', 'spend', 'verdict', 'chg', 'lo', 'hi', 'p', 'cpqmA', 'cpqmB', 'gain', 'learn', 'next'];
+    const csv = [cols.join(',')].concat(HIST.map(h => cols.map(k => `"${String(h[k] ?? '').replace(/"/g, '""')}"`).join(','))).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'experiment-history.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000) };
+  $('clrH').onclick = e => { if (e.target.dataset.arm !== '1') { e.target.dataset.arm = '1'; e.target.textContent = 'Click again to clear'; return }
+    HIST = []; TESTS.forEach(x => x.ran = false); saveX(); renderLearn(); counts() };
+}
+
+
+/* ================= 30-init: routing and start-up ================= */
+const VIEWS = { data: renderData, diag: renderDiag, exp: renderExp, learn: renderLearn };
+function counts() {
+  $('nExp').textContent = TESTS.length; $('nLearn').textContent = HIST.length;
+}
+function route() {
+  const v = (location.hash || '#data').slice(1), cur = VIEWS[v] ? v : 'data';
+  Object.keys(VIEWS).forEach(k => { $('v-' + k).hidden = k !== cur; document.querySelector(`.nav a[data-tab="${k}"]`).setAttribute('aria-current', k === cur ? 'page' : 'false') });
+  VIEWS[cur](); counts();
+}
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-sugg]'); if (s) { const [aud, m] = s.dataset.sugg.split('|'); setupSugg(aud, m); return }
+  const rm = e.target.closest('[data-rm]'); if (rm) { TESTS = TESTS.filter(x => x.id !== rm.dataset.rm); if (SEL === rm.dataset.rm) SEL = TESTS[0] ? TESTS[0].id : null; saveX(); renderExp(); counts(); return }
+  const it = e.target.closest('[data-sel]'); if (it) { SEL = it.dataset.sel; saveX(); renderExp() }
+});
+window.addEventListener('hashchange', route);
+
+(() => {
+  SUGG = suggest();
+  $('src').innerHTML = `Assignment data · <b>${A.rows.length} rows</b> · ${esc(A.weeks.join(', '))} · Google + LinkedIn`;
+  try { TESTS = JSON.parse(store.get(LSX.tests) || 'null'); HIST = JSON.parse(store.get(LSX.hist) || '[]') || [] } catch (e) { TESTS = null; HIST = [] }
+  if (!Array.isArray(TESTS)) {
+    TESTS = []; HIST = [];
+    SUGG.filter(s => !s.slow).slice(0, 2).forEach(s => { const t = newTest(s); TESTS.push(t); t.ran = true; record(t, analyseRun(t)) });
+  }
+  NID = TESTS.reduce((m, x) => Math.max(m, +String(x.id).slice(1) || 0), 0) + 1;
+  SEL = store.get(LSX.sel) || (TESTS[0] && TESTS[0].id) || null; saveX();
+  route();
+})();
+})();
+</script>
+</body>
+</html>
