@@ -111,9 +111,37 @@ details.log > summary { cursor: pointer; font-size: 12.5px; color: var(--accent)
 .ai .srcn { display: block; margin-top: 6px; font-size: 11.5px; color: var(--muted) }
 .empty { padding: 20px; text-align: center; color: var(--muted) }
 .rm { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 0 4px } .rm:hover { color: var(--bad) }
+/* A/B board: where each number comes from */
+.tag { display: inline-block; font: 700 10px/1 var(--f-body); letter-spacing: .07em; text-transform: uppercase; padding: 4px 7px; border-radius: 5px; white-space: nowrap; vertical-align: 1px; border: 1px solid transparent }
+.tag.real { background: var(--ink); color: var(--surface) }
+.tag.pred { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, transparent) }
+.tag.sim { background: var(--saffron-soft); color: var(--saffron); border: 1px dashed var(--saffron) }
+.tag.live { color: var(--muted); border-color: var(--line) }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; font-size: 12.5px; color: var(--muted) } .legend > b { color: var(--ink); font-weight: 600 }
+.tboard { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 12px; align-items: start }
+.tcard { border: 1px solid var(--line); border-top: 4px solid var(--muted); border-radius: 12px; padding: 14px; display: grid; gap: 10px; background: var(--surface); min-width: 0 }
+.tcard.good { border-top-color: var(--good) } .tcard.warn { border-top-color: var(--warn) } .tcard.bad { border-top-color: var(--bad) }
+.tcard > .btn { justify-self: start }
+.tmeta { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 12px }
+.tid { font: 600 11px var(--f-mono); background: var(--soft); padding: 2px 6px; border-radius: 4px }
+.tname { font: 600 17px/1.25 var(--f-display) }
+.ab { display: grid; gap: 6px; font-size: 13px; background: var(--soft); border-radius: 10px; padding: 9px 10px }
+.ab div { display: grid; grid-template-columns: 22px 1fr; gap: 6px; align-items: start }
+.arm { font: 700 11px/18px var(--f-mono); width: 18px; height: 18px; border-radius: 50%; text-align: center; color: #fff } .arm.a { background: var(--armA) } .arm.b { background: var(--armB) } .arm.c { background: var(--armC) }
+@media (prefers-color-scheme: dark) { .arm { color: #111 } }
+.judge { font-size: 12.5px }
+.prov { margin: 0; display: grid; gap: 6px; font-size: 12.5px } .prov div { display: grid; grid-template-columns: 86px 1fr; gap: 8px; align-items: baseline } .prov dt, .prov dd { margin: 0 }
+.cibw { display: grid; gap: 2px }
+.cib { position: relative; height: 12px; background: var(--soft); border-radius: 999px } .cib i { position: absolute; top: 0; bottom: 0 }
+.cib .z { width: 1px; background: var(--muted) } .cib .r { border-radius: 999px; background: color-mix(in srgb, var(--warn) 35%, transparent) }
+.cib.good .r { background: color-mix(in srgb, var(--good) 40%, transparent) } .cib.bad .r { background: color-mix(in srgb, var(--bad) 35%, transparent) }
+.cib .m { width: 3px; margin-left: -1px; background: var(--ink); border-radius: 2px }
+.cil { position: relative; height: 14px; font: 10.5px var(--f-mono); color: var(--muted) } .cil span { position: absolute; transform: translateX(-50%) }
+details.ideas > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline } details.ideas > summary b { font: 600 17px var(--f-display) }
+.stp-h .tag { margin-left: 2px } .stp-h .note { margin-left: auto }
 </style>
 </head>
-<body>
+<body><nav aria-label="Projects" style="background:#15171f;color:#f3f1ec;font:500 13px/1.4 Figtree,system-ui,sans-serif;padding:9px 16px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;position:relative;z-index:50;margin:-20px -16px 16px"><a href="../index.html" style="color:#fff;text-decoration:none;font-weight:600;border:1px solid #4a4c57;border-radius:999px;padding:3px 12px">← All projects</a><a href="../abm-studio/index.html" style="color:#c9c6bd;text-decoration:none">Part 1 · ABM Studio</a><a href="../ads-desk/index.html" aria-current="page" style="color:#fff;text-decoration:none;font-weight:700;box-shadow:inset 0 -2px 0 #e6651b;padding-bottom:2px">Part 2 · Performance and Experiment Dashboard</a></nav>
 <div class="wrap">
   <header class="top">
     <div class="brand"><span class="mark" aria-hidden="true"></span><div><div class="eyebrow">Sarvam</div><h1>Performance and Experiment Dashboard</h1></div></div>
@@ -248,11 +276,11 @@ const MATW = [...new Set(A.use.map(x => x.wk))].sort((a, b) => wkOrder(a) - wkOr
 const nWk = MATW.length || 1, LASTW = A.weeks[A.weeks.length - 1];
 const wkSpan = MATW.length > 1 ? MATW[0] + '–' + MATW[MATW.length - 1] : MATW[0];
 const STEP = {
-  ctr: { t: 'CTR', num: 'lc', den: 'im', cap: .5, noun: 'clicks', test: { linkedin: 'Voice-demo creative vs ROI creative', search: 'New ad headlines vs current' } },
-  c2l: { t: 'Click → lead', num: 'pl', den: 'lc', cap: .5, noun: 'leads', test: { linkedin: '3-field lead form vs current form', search: 'Demo-call landing page vs current page' } },
-  l2c: { t: 'Lead → CRM', num: 'cl', den: 'pl', cap: .5, noun: 'CRM leads', test: { linkedin: 'Job title + account list targeting vs current', search: 'Phrase match + negatives vs broad match' } },
-  c2q: { t: 'CRM → meeting', num: 'qm', den: 'cl', cap: 1, lag: true, noun: 'meetings', test: { linkedin: 'Two qualifying questions on the form vs none', search: 'Two qualifying questions on the form vs none' } },
-  cpqm: { t: 'CPQM', num: 'qm', den: 'sp', lag: true, lower: true, noun: 'meetings', test: { linkedin: 'Account-list bid cap vs current bidding', search: 'Target-CPA bidding vs manual CPC' } } };
+  ctr: { t: 'CTR', num: 'lc', den: 'im', cap: .5, noun: 'clicks', test: { linkedin: 'Voice-demo creative vs ROI creative', search: 'New ad headlines vs current' }, ab: { linkedin: ['Current static ad: ROI headline and one stat', '20-second video: a sample call chasing a missing document, in the lead language'], search: ['Current responsive search ads', 'Headlines that name the workflow: “Loan document follow-up in 11 languages”'] } },
+  c2l: { t: 'Click → lead', num: 'pl', den: 'lc', cap: .5, noun: 'leads', test: { linkedin: '3-field lead form vs current form', search: 'Demo-call landing page vs current page' }, ab: { linkedin: ['Current lead gen form, 7 fields', 'Lead gen form with 3 fields: name, work email, company'], search: ['Current product page', 'Page with a sample call above the fold and a 3-field form'] } },
+  l2c: { t: 'Lead → CRM', num: 'cl', den: 'pl', cap: .5, noun: 'CRM leads', test: { linkedin: 'Job title + account list targeting vs current', search: 'Phrase match + negatives vs broad match' }, ab: { linkedin: ['Company list × job functions', 'Company list × named job titles (CDO, Head of Digital Lending, Loan Ops)'], search: ['Broad match, current negatives', 'Phrase match plus about 40 consumer negatives (status check, EMI, customer care…)'] } },
+  c2q: { t: 'CRM → meeting', num: 'qm', den: 'cl', cap: 1, lag: true, noun: 'meetings', test: { linkedin: 'Two qualifying questions on the form vs none', search: 'Two qualifying questions on the form vs none' }, ab: { linkedin: ['Form without qualifying questions', 'Adds two questions: monthly applications, and the team that owns follow-up'], search: ['Form without qualifying questions', 'Adds two questions: monthly applications, and the team that owns follow-up'] } },
+  cpqm: { t: 'CPQM', num: 'qm', den: 'sp', lag: true, lower: true, noun: 'meetings', test: { linkedin: 'Account-list bid cap vs current bidding', search: 'Target-CPA bidding vs manual CPC' }, ab: { linkedin: ['Maximum-delivery bidding', 'Manual bid cap on the company list'], search: ['Manual CPC', 'Target-CPA bidding on qualified meetings'] } } };
 const FUN = ['ctr', 'c2l', 'l2c', 'c2q', 'cpqm'];
 const rateOf = (o, k) => k === 'cpqm' ? (o.qm ? o.sp / o.qm : null) : (o[STEP[k].den] ? o[STEP[k].num] / o[STEP[k].den] : null);
 const fmtK = (k, v) => !ok(v) ? '–' : k === 'cpqm' ? money(v) : k === 'ctr' ? p2(v * 100) : p1(v * 100);
@@ -359,7 +387,7 @@ function renderData() {
   <div class="kpis">${kpi('Spend', money(t.sp), wkSpan + ', mature weeks')}${kpi('Qualified meetings', int(t.qm), int(t.cl) + ' CRM leads')}${kpi('CPQM', money(cq), 'primary metric', 1)}${kpi('Lead → CRM', p1(val(t, 'l2c')), int(t.pl) + ' platform leads')}${kpi('CRM → meeting', p1(val(t, 'c2q')), 'meetings ÷ CRM leads')}</div>
   <p class="note">${esc(LASTW)} is left out of every number: one row is immature, one had no delivery.</p>
   ${chg.length ? `<div class="panel"><h3>What changed ${esc(MATW[0])} → ${esc(MATW[MATW.length - 1])}</h3><ul class="bul">${chg.map(c => `<li>${c}</li>`).join('')}</ul></div>` : ''}
-  <div class="panel"><div class="ph"><h2>Assignment data · ${A.rows.length} rows</h2><span class="note">As shared. <span style="color:var(--accent)">Blue columns</span> are calculated.</span></div>
+  <div class="panel"><div class="ph"><h2>Assignment data · ${A.rows.length} rows <span class="tag real">Real</span></h2><span class="note">As shared. <span style="color:var(--accent)">Blue columns</span> are calculated.</span></div>
     <div class="scroll"><table><thead><tr><th class="l">Week</th><th class="l">Platform</th><th class="l">Audience</th><th>Impr.</th><th>Clicks</th><th>Spend ₹</th><th>Platform leads</th><th>CRM leads</th><th>Qual. meetings</th><th class="l">Maturity</th>
     <th class="calc">CTR</th><th class="calc">CPC</th><th class="calc">Lead→CRM</th><th class="calc">CRM→mtg</th><th class="calc">CPQM</th></tr></thead><tbody>${raw}</tbody></table></div></div>
   <div class="panel"><div class="ph"><h2>By audience · ${esc(wkSpan)}</h2><span class="note">CPQM <span style="color:var(--good)">green</span> ≤ 0.8× blended, <span style="color:var(--bad)">red</span> ≥ 1.3×.</span></div>
@@ -393,9 +421,9 @@ function renderDiag() {
 
 
 /* ================= 25-exp: design, prediction, seeded sandbox run, verdict, learnings ================= */
-const LSX = { tests: 'sarvam.exp.tests.v2', hist: 'sarvam.exp.hist.v2', sel: 'sarvam.exp.sel.v2' };
+const LSX = { tests: 'sarvam.exp.tests.v3', hist: 'sarvam.exp.hist.v3', sel: 'sarvam.exp.sel.v3' };
 const PHI = 1.3, VOL = { low: .1, med: .2, high: .35 }, VOLT = { low: 'Low', med: 'Medium', high: 'High' }, LET = ['A', 'B', 'C'];
-let TESTS = [], HIST = [], SEL = null;
+let TESTS = [], HIST = [], SEL = null, DET = false;   // DET: the selected test's details are open
 const saveX = () => { store.set(LSX.tests, JSON.stringify(TESTS)); store.set(LSX.hist, JSON.stringify(HIST)); store.set(LSX.sel, SEL || '') };
 const chOf = t => CH[audOf(t.aud).ck];
 const armL = t => [0, t.lifts[0] || 0, ...(ok(t.lifts[1]) ? [t.lifts[1]] : [])];
@@ -462,7 +490,7 @@ function analyseRun(t) {
   else if (c.sig && c.better && guardBad) v = { c: 'bad', h: `${L} wins on ${st.t}, but meetings drop — don't roll out`, s: `CRM→meeting ${sgn(g.chg)}, CPQM ${gc.none ? 'n/a' : sgn(gc.chg)}.`, kind: 'guard' };
   else if (c.sig && c.better) v = { c: 'good', h: `${L} wins`, s: `${st.t} ${sgn(c.chg)} (${t.conf}% CI ${sgn(c.lo)} to ${sgn(c.hi)}). Roll out ${L}.`, kind: 'win' };
   else if (c.sig) v = { c: 'bad', h: 'Keep A', s: `${L} is worse: ${st.t} ${sgn(c.chg)} (CI ${sgn(c.lo)} to ${sgn(c.hi)}).`, kind: 'lose' };
-  else { const need = Math.ceil(Math.max(1, De || t.days) * (zc / Math.max(.05, Math.abs(c.z))) ** 2) + sim.lag * !!st.lag;
+  else { const need = Math.max(t.days + 1, Math.ceil(Math.max(1, st.lag ? De : t.days) * (zc / Math.max(.05, Math.abs(c.z))) ** 2) + sim.lag * !!st.lag);
     v = need > t.days * 3 || Math.abs(c.chg) < .03 ? { c: 'warn', h: 'No real difference', s: `${st.t} ${sgn(c.chg)} — too small to matter at this budget.`, kind: 'flat', need }
       : { c: 'warn', h: 'No clear winner yet', s: `${st.t} ${sgn(c.chg)} so far — needs ~${need} days in total.`, kind: 'open', need } }
   const oth = cs.filter(x => x !== c && !x.none).map(x => `${LET[x.j]}: ${st.t} ${sgn(x.chg)}, p ${pTxt(x.pv)}`); if (oth.length) v.s += ' ' + oth.join('; ') + '.';
@@ -487,7 +515,7 @@ function analyseRun(t) {
 let NID = 1;
 function newTest(s) {
   const a = audOf(s ? s.aud : AUD[0].name), m = s ? s.metric : 'ctr';
-  const t = { id: 'E' + (NID++), name: s ? s.name : STEP[m].test[a.ck], aud: a.name, metric: m, lifts: s ? [s.lift, null] : [.2, null], side: 0, spend: s ? s.spend : round50(a.wkSp / 7 / 2), days: 0, conf: 95, seed: 17, vol: 'med', ran: false };
+  const ab = STEP[m].ab[a.ck], t = { id: 'E' + (NID++), name: s ? s.name : STEP[m].test[a.ck], a: (s && s.a) || ab[0], b: (s && s.b) || ab[1], why: s ? s.why : '', wk: (s && s.wk) || '', aud: a.name, metric: m, lifts: s ? [s.lift, null] : [.2, null], side: 0, spend: s ? s.spend : round50(a.wkSp / 7 / 2), days: 0, conf: 95, seed: 17, vol: 'med', ran: false };
   t.days = d80(t) || CH[a.ck].min * 2; return t;
 }
 function record(t, R) {
@@ -503,33 +531,74 @@ function setupSugg(aud, metric) {
   SEL = t.id; saveX(); location.hash = '#exp'; route();
 }
 
-/* ---------- view 3: experiments ---------- */
+/* ---------- view 3: A/B tests — a board of tests, each with what is real, predicted and simulated ---------- */
+const short = h => h.split(' — ')[0].split(',')[0];
+const baseOf = t => { const a = audOf(t.aud); return t.metric === 'cpqm' ? a.cpqm : a.r[t.metric] };
+const verdictOf = R => R.v.kind === 'win' ? 'B wins' : R.v.kind === 'open' || R.v.kind === 'flat' || R.v.kind === 'thin' ? 'Inconclusive' : short(R.v.h);
+function ciBar(R, conf) {
+  const c = R.c; if (c.none || !ok(c.lo)) return '';
+  const X = v => Math.max(0, Math.min(100, (v + .6) / 1.6 * 100)), cls = R.v.c;
+  return `<div class="cibw"><div class="cib ${cls}" role="img" aria-label="Likely change ${sgn(c.lo, 0)} to ${sgn(c.hi, 0)}, best estimate ${sgn(c.chg, 0)}">
+    <i class="r" style="left:${X(c.lo)}%;width:${Math.max(1, X(c.hi) - X(c.lo))}%"></i><i class="z" style="left:${X(0)}%"></i><i class="m" style="left:${X(c.chg)}%"></i></div>
+    <div class="cil"><span style="left:0;transform:none">−60%</span><span style="left:${X(0)}%">0</span><span style="left:100%;transform:translateX(-100%)">+100%</span></div>
+    <p class="note">Bar = likely range of the change in ${STEP[R.c.k].t} (${conf}% CI). If it crosses 0, there is no clear winner.</p></div>`;
+}
+function cardHTML(t) {
+  const a = audOf(t.aud), st = STEP[t.metric], pw = power(t), R = t.ran ? analyseRun(t) : null, c = R && R.c, open = DET && t.id === SEL, n = armL(t).length;
+  const pill = R ? `<span class="pill ${R.v.c}">${esc(verdictOf(R))}</span>` : '<span class="pill">Not simulated yet</span>';
+  const sim = !R ? 'Not run yet. Open the details and press Run.' : c.none ? 'No events to compare.'
+    : `A ${fmtK(t.metric, c.A)} → ${R.L} ${fmtK(t.metric, c.B)} · <b>${sgn(c.chg)}</b> · p ${pTxt(c.pv)} · ${t.days} days`;
+  return `<article class="tcard ${R ? R.v.c : ''}" data-card="${t.id}">
+    <div class="card-h"><div class="tmeta"><span class="tid">${esc(t.id)}</span>${chTag(a.ck)}<span class="muted">${esc(a.name)}</span></div>
+      <span class="acts">${pill}<button class="rm" data-rm="${t.id}" title="Remove test" aria-label="Remove ${esc(t.name)}">×</button></span></div>
+    <b class="tname">${esc(t.name)}</b>
+    <div class="ab"><div><span class="arm a">A</span><span>${esc(t.a)}</span></div><div><span class="arm b">B</span><span>${esc(t.b)}</span></div>
+      ${n > 2 ? `<div><span class="arm c">C</span><span>Version C · ${sgn(t.lifts[1], 0)} expected</span></div>` : ''}</div>
+    <div class="judge">Judged on <b>${st.t}</b>${!st.lag ? ' · guardrail <b>CRM → meeting</b>' : ''}${t.why ? ` · <span class="muted">why: ${esc(t.why)}</span>` : ''}</div>
+    <dl class="prov">
+      <div><dt><span class="tag real">Real</span></dt><dd>${st.t} today: <b>${fmtK(t.metric, baseOf(t))}</b> <span class="muted">(${esc(a.name)}, ${esc(wkSpan)})</span></dd></div>
+      <div><dt><span class="tag pred">Predicted</span></dt><dd>${sgn(t.lifts[0], 0)} expected · <b>${confTxt(pw)}</b> chance to detect in ${t.days} days · ${money(t.spend * n * t.days)}</dd></div>
+      <div><dt><span class="tag sim">Simulated</span></dt><dd>${sim}</dd></div>
+      <div><dt><span class="tag live">Live</span></dt><dd class="muted">Not launched${t.wk ? ` · planned for ${esc(t.wk)} of the plan` : ''}</dd></div>
+    </dl>
+    ${R ? ciBar(R, t.conf) : ''}
+    ${R ? `<div class="do"><b>Decision:</b> ${esc(R.nextLine)}</div>` : ''}
+    <button class="btn sm${open ? ' pri' : ''}" data-det="${t.id}" aria-expanded="${open}" aria-controls="xDet">${open ? 'Hide details' : 'Show details and settings'}</button>
+  </article>`;
+}
+function refreshCard(t) { const el = document.querySelector(`[data-card="${t.id}"]`); if (el) el.outerHTML = cardHTML(t); counts() }
 function renderExp() {
-  const t = sel(); if (t) SEL = t.id;
+  const t = sel(); if (t) SEL = t.id; const det = DET && t;
   const sg = SUGG.map((s, i) => `<tr${s.slow ? ' class="ex"' : ''}><td class="l">${s.slow ? '–' : i + 1}</td><td class="l"><b>${esc(s.name)}</b><br><span class="muted">${esc(s.aud)} · ${CH[audOf(s.aud).ck].name}</span></td><td class="l">${esc(s.why)}</td>
     <td class="l">${STEP[s.metric].t} <span class="muted">${sgn(s.lift, 0)}</span></td><td class="num">${s.slow ? (s.days ? s.days + ' · too slow' : '>365 · too slow') : s.days}</td><td class="num">${s.slow ? '–' : '+' + s.gain.toFixed(1)}</td>
     <td>${s.slow ? '' : `<button class="btn sm" data-sugg="${esc(s.aud)}|${s.metric}">${TESTS.some(x => x.aud === s.aud && x.metric === s.metric) ? 'Open' : 'Set up'}</button>`}</td></tr>`).join('');
   const skip = AUD.filter(a => a.issue === 'nodel' || a.st.t === 'Scale').map(a => `${a.name}: ${a.st.t === 'Scale' ? 'scale budget instead' : 'fix delivery first'}`);
-  const list = TESTS.map(x => { const h = HIST.find(r => r.id === x.id);
-    return `<div style="position:relative"><button class="eitem" data-sel="${x.id}" aria-pressed="${x.id === SEL}"><b>${esc(x.name)}</b><small>${esc(x.aud)} · ${STEP[x.metric].t}</small>
-    ${x.ran && h ? `<span class="pill ${h.cls}" style="justify-self:start">${esc(h.verdict.split(' — ')[0].split(',')[0])}</span>` : '<span class="pill" style="justify-self:start">Not run</span>'}</button>
-    <button class="rm" data-rm="${x.id}" title="Remove test" aria-label="Remove ${esc(x.name)}" style="position:absolute;top:6px;right:6px">×</button></div>` }).join('');
+  const done = TESTS.filter(x => x.ran).map(x => analyseRun(x).v.kind), cnt = k => done.filter(v => k.includes(v)).length;
   $('v-exp').innerHTML = `
-  <div class="panel"><div class="ph"><h2>Suggested tests</h2><span class="note">Lift = gap to the best audience on the same channel. Days = time for an 80% chance to see it.</span></div>
+  <div class="panel"><div class="ph"><h2>A/B tests · ${TESTS.length}</h2><span class="acts"><span class="note">${cnt(['win'])} with a winner · ${cnt(['open', 'flat', 'thin'])} inconclusive · ${cnt(['lose', 'guard'])} keep A · 0 live</span><button class="btn sm" id="addT">+ New test</button></span></div>
+    <div class="legend"><b>How to read each test</b>
+      <span><span class="tag real">Real</span> from the assignment's ad data (${esc(wkSpan)})</span>
+      <span><span class="tag pred">Predicted</span> maths before launch: expected change, chance to detect, days, cost</span>
+      <span><span class="tag sim">Simulated</span> a seeded sandbox run built from the real baseline. A preview, not results</span>
+      <span><span class="tag live">Live</span> nothing is live yet; tests start in week 1 of the plan</span></div></div>
+  <div class="tboard">${TESTS.map(cardHTML).join('') || '<div class="panel empty">No tests yet. Add one, or set one up from the ideas below.</div>'}</div>
+  <div class="panel" id="xDet"${det ? '' : ' hidden'}>${det ? `<div class="ph"><h2>${esc(t.id)} · ${esc(t.name)}</h2><button class="btn sm" data-det="${t.id}">Hide details</button></div>` + detailHTML(t) : ''}</div>
+  <details class="panel ideas"><summary><b>Test ideas from the diagnosis</b> <span class="note">${SUGG.filter(s => !s.slow).length} worth running, ${SUGG.filter(s => s.slow).length} too slow at current volume</span></summary>
+    <p class="note">Lift = gap to the best audience on the same channel. Days = time for an 80% chance to see it.</p>
     <div class="scroll"><table><thead><tr><th class="l">#</th><th class="l">Test</th><th class="l">Why (from the data)</th><th class="l">Judge on</th><th>Days</th><th>Meetings/mo if it works</th><th></th></tr></thead><tbody>${sg}</tbody></table></div>
-    ${skip.length ? `<p class="note">No test for ${esc(skip.join(' · '))}.</p>` : ''}</div>
-  <div class="exl"><div class="elist">${list || '<p class="note">No tests yet.</p>'}<button class="btn" id="addT">+ New test</button></div>
-    <div class="panel" id="xDet">${t ? detailHTML(t) : '<div class="empty">Pick a suggested test or add one.</div>'}</div></div>`;
-  $('addT').onclick = () => { const n = newTest(null); TESTS.push(n); SEL = n.id; saveX(); renderExp(); counts() };
-  if (t) wireDetail(t);
+    ${skip.length ? `<p class="note">No test for ${esc(skip.join(' · '))}.</p>` : ''}</details>`;
+  $('addT').onclick = () => { const n = newTest(null); TESTS.push(n); SEL = n.id; DET = true; saveX(); renderExp(); counts(); $('xDet').scrollIntoView({ behavior: 'smooth', block: 'start' }) };
+  if (det) wireDetail(t);
 }
 const audOpts = cur => AUD.map(a => `<option${a.name === cur ? ' selected' : ''}>${esc(a.name)}</option>`).join('');
 const metOpts = cur => FUN.map(k => `<option value="${k}"${k === cur ? ' selected' : ''}>${STEP[k].t}</option>`).join('');
 function detailHTML(t) {
   const a = audOf(t.aud), r = a.r, side = !STEP[t.metric].lag;
-  return `<section class="stp"><div class="stp-h"><span class="no">1</span><h2>Design</h2></div>
+  return `<section class="stp"><div class="stp-h"><span class="no">1</span><h2>Design and prediction</h2><span class="note">Change any field: the prediction updates at once.</span></div>
     <div class="frm">
-      <label style="grid-column:1/-1">Change being tested<input id="fName" value="${esc(t.name)}"></label>
+      <label style="grid-column:1/-1">Test name<input id="fName" value="${esc(t.name)}"></label>
+      <label style="grid-column:1/-1">Version A · control (what runs today)<input id="fA" value="${esc(t.a)}"></label>
+      <label style="grid-column:1/-1">Version B · the change<input id="fB" value="${esc(t.b)}"></label>
       <label>Audience<select id="fAud">${audOpts(t.aud)}</select></label>
       <label>Judge on<select id="fMet">${metOpts(t.metric)}</select></label>
       <label>Expected change, B (%)<input id="fL1" type="number" step="1" value="${Math.round((t.lifts[0] || 0) * 100)}"></label>
@@ -539,9 +608,10 @@ function detailHTML(t) {
       <label>Confidence<select id="fC">${[90, 95, 99].map(c => `<option${c === t.conf ? ' selected' : ''}>${c}</option>`).join('')}</select></label>
       ${side ? `<label>Side effect on CRM→mtg (%)<input id="fSide" type="number" step="1" value="${Math.round((t.side || 0) * 100)}"></label>` : ''}
     </div>
-    <div class="base"><b>Baseline · ${esc(a.name)}, ${esc(wkSpan)}:</b> CPM ${money(r.cpm)} · CTR ${p2(r.ctr * 100)} · Click→lead ${p1(r.c2l * 100)} · Lead→CRM ${p1(r.l2c * 100)} · CRM→meeting ${p1(r.c2q * 100)} · CPQM ${money(a.cpqm)}</div>
+    <div class="base"><span class="tag real">Real</span> <b>Baseline · ${esc(a.name)}, ${esc(wkSpan)}:</b> CPM ${money(r.cpm)} · CTR ${p2(r.ctr * 100)} · Click→lead ${p1(r.c2l * 100)} · Lead→CRM ${p1(r.l2c * 100)} · CRM→meeting ${p1(r.c2q * 100)} · CPQM ${money(a.cpqm)}</div>
     <div id="xPred">${predHTML(t)}</div></section>
-  <section class="stp"><div class="stp-h"><span class="no">2</span><h2>Run in the sandbox</h2></div>
+  <section class="stp"><div class="stp-h"><span class="no">2</span><h2>Run in the sandbox</h2><span class="tag sim">Simulated</span></div>
+    <p class="note">Generates daily data for each version from the real baseline plus the expected change, then reads it like a live test. Same seed, same result.</p>
     <div class="frm"><label>Seed<span class="inrow"><input id="fSeed" type="number" value="${t.seed}"><button class="btn sm" id="newSeed">New</button></span></label>
       <label>Day-to-day noise<select id="fVol">${Object.keys(VOL).map(k => `<option value="${k}"${k === t.vol ? ' selected' : ''}>${VOLT[k]}</option>`).join('')}</select></label>
       <label>&nbsp;<button class="btn pri" id="runBtn">▶ Run experiment</button></label></div>
@@ -554,19 +624,19 @@ function predHTML(t) {
   const cls = pw >= .8 ? 'good' : pw >= .5 ? 'warn' : 'bad';
   const cnt = st.lag ? `~${int(e.cl * De)} CRM leads → ~${nf1.format(e.qm * De)} meetings per version (days 1–${De})` : `~${int(e[st.den] * t.days)} ${st.den === 'im' ? 'impressions' : st.den === 'lc' ? 'clicks' : 'leads'} → ~${int(e[st.num] * t.days)} ${st.noun} per version`;
   const warn = t.days < ch.min ? ` · ${ch.name} needs ≥${ch.min} days` : '';
-  return `<div class="pred ${cls}"><span>Chance to detect</span><span class="big">${Math.round(pw * 100)}%</span><span class="muted">${cnt} · ${money(t.spend * armL(t).length * t.days)} total${warn}</span>
+  return `<div class="pred ${cls}"><span class="tag pred">Predicted</span><span>Chance to detect</span><span class="big">${confTxt(pw)}</span><span class="muted">${cnt} · ${money(t.spend * armL(t).length * t.days)} total${warn}</span>
     <span>For 80%: ${d8 ? `<b>${d8} days</b>` : '<b>&gt;1 year</b>'}${s8 ? ` or <b>${money(s8)}/day</b> per version` : ''}</span></div>`;
 }
 function resultHTML(t, R, fresh) {
   const { c, v, L, fun } = R, st = STEP[t.metric], tile = (k, val, s) => `<div class="tile"><div class="k">${k}</div><div class="v">${val}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
   const row = o => `<tr><td class="l">${STEP[o.k].t}${o.k === t.metric ? ' <span class="pill acc">judged</span>' : ''}</td><td class="num">${fmtK(o.k, o.A)}</td><td class="num">${fmtK(o.k, o.B)}</td>
     <td class="num ${o.none ? '' : o.pv < .05 ? (o.better ? 'good' : 'bad') : ''}">${o.none ? '–' : sgn(o.chg)}</td><td class="num">${o.none ? '–' : pTxt(o.pv)}</td></tr>`;
-  return `<section class="stp"><div class="stp-h"><span class="no">3</span><h2>Result</h2></div>
+  return `<section class="stp"><div class="stp-h"><span class="no">3</span><h2>Result</h2><span class="tag sim">Simulated</span></div>
     <div class="verdict ${v.c}"><b>${esc(v.h)}</b><span>${esc(v.s)}</span></div>
     <div class="tiles">${tile('A · ' + st.t, fmtK(t.metric, c.A), int(c.a.N) + ' ' + st.noun)}${tile(L + ' · ' + st.t, fmtK(t.metric, c.B), int(c.b.N) + ' ' + st.noun)}
       ${tile('Change', c.none ? '–' : sgn(c.chg), R.k > 1 ? 'best of ' + R.k + ' versions' : '')}${tile(t.conf + '% CI', c.none ? '–' : `${sgn(c.lo, 0)} to ${sgn(c.hi, 0)}`, R.k > 1 ? 'adjusted for ' + R.k + ' versions' : '')}${tile('p-value', c.none ? '–' : pTxt(c.pv), 'bar ' + pTxt(R.alpha))}</div>
     <div class="scroll"><table><thead><tr><th class="l">Funnel step</th><th>A</th><th>${L}</th><th>Change</th><th>p</th></tr></thead><tbody>${fun.map(row).join('')}</tbody></table></div>
-    <p class="note">Meeting steps use days 1–${R.sim.ripeDays} only (${R.sim.lag}-day lag). Sandbox data from the baseline above; seed ${t.seed}.</p></section>
+    <p class="note">Meeting steps use days 1–${R.sim.ripeDays} only (${R.sim.lag}-day lag). Simulated from the real baseline above, seed ${t.seed}: a preview of the read-out, not live results.</p></section>
   <section class="stp"><div class="stp-h"><span class="no">4</span><h2>Learn</h2><button class="btn sm" id="askExp" style="margin-left:auto">Ask Claude</button></div>
     <ul class="bul">${R.bul.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
     <div class="do"><b>Next:</b> ${esc(R.nextLine)}</div><div class="ai" id="aiExp" hidden></div></section>`;
@@ -582,15 +652,15 @@ function logLines(t, R) {
 }
 const logHTML = (lines, open) => `<details class="log"${open ? ' open' : ''}><summary>Execution log</summary><ol class="rlog">${lines.map((l, i) => `<li><span class="ms">${String(i * 120).padStart(4, '0')}ms</span><span>${esc(l)}</span></li>`).join('')}</ol></details>`;
 function wireDetail(t) {
-  const reset = () => { t.ran = false; $('xRes').innerHTML = ''; $('xLog').innerHTML = ''; saveX(); const it = document.querySelector(`.eitem[data-sel="${t.id}"] .pill`); if (it) { it.className = 'pill'; it.textContent = 'Not run' } };
+  const reset = () => { t.ran = false; $('xRes').innerHTML = ''; $('xLog').innerHTML = ''; saveX(); refreshCard(t) };
   const num = (id, d) => { const v = parseFloat($(id).value); return isFinite(v) ? v : d };
-  const read = () => { t.name = $('fName').value.trim() || t.name; t.lifts[0] = num('fL1', 0) / 100; const c2 = $('fL2').value.trim(); t.lifts[1] = c2 === '' || !isFinite(+c2) ? null : +c2 / 100;
+  const read = () => { t.name = $('fName').value.trim() || t.name; t.a = $('fA').value.trim() || t.a; t.b = $('fB').value.trim() || t.b; t.lifts[0] = num('fL1', 0) / 100; const c2 = $('fL2').value.trim(); t.lifts[1] = c2 === '' || !isFinite(+c2) ? null : +c2 / 100;
     t.spend = Math.max(50, num('fSp', t.spend)); t.days = Math.max(1, Math.min(365, Math.round(num('fD', t.days)))); t.conf = +$('fC').value; if ($('fSide')) t.side = num('fSide', 0) / 100;
     t.seed = Math.round(num('fSeed', t.seed)); t.vol = $('fVol').value };
   $('xDet').querySelectorAll('input,select').forEach(el => { if (el.id === 'fAud' || el.id === 'fMet') return;
-    el.addEventListener('input', () => { read(); reset(); $('xPred').innerHTML = predHTML(t) }) });
+    el.addEventListener('input', () => { read(); reset(); $('xPred').innerHTML = predHTML(t); refreshCard(t) }) });
   const swap = () => { const a = audOf($('fAud').value), wasDef = Object.values(STEP).some(s => Object.values(s.test).includes(t.name));
-    read(); t.aud = a.name; t.metric = $('fMet').value; if (wasDef) t.name = STEP[t.metric].test[a.ck]; t.spend = round50(a.wkSp / 7 / 2); t.days = d80(t) || CH[a.ck].min * 2; t.ran = false; saveX(); renderExp() };
+    read(); t.aud = a.name; t.metric = $('fMet').value; if (wasDef) { t.name = STEP[t.metric].test[a.ck]; [t.a, t.b] = STEP[t.metric].ab[a.ck] } t.spend = round50(a.wkSp / 7 / 2); t.days = d80(t) || CH[a.ck].min * 2; t.ran = false; saveX(); renderExp() };
   $('fAud').onchange = swap; $('fMet').onchange = swap;
   $('newSeed').onclick = () => { $('fSeed').value = Math.floor(Math.random() * 1e6); read(); reset(); };
   $('runBtn').onclick = () => {
@@ -599,7 +669,7 @@ function wireDetail(t) {
     const step = () => { i++; $('xLog').innerHTML = logHTML(lines.slice(0, i), true); fill.style.width = Math.round(i / lines.length * 100) + '%';
       if (i < lines.length) return setTimeout(step, 120);
       t.ran = true; record(t, R); saveX(); btn.disabled = false; bar.hidden = true; $('xLog').innerHTML = logHTML(lines, false); $('xRes').innerHTML = resultHTML(t, R, true); wireAsk(t, R); counts();
-      const it = document.querySelector(`.eitem[data-sel="${t.id}"] .pill`); if (it) { it.className = 'pill ' + R.v.c; it.textContent = R.v.h.split(' — ')[0].split(',')[0] } };
+      refreshCard(t) };
     setTimeout(step, 80) };
   if (t.ran) { const R = analyseRun(t); $('xLog').innerHTML = logHTML(logLines(t, R), false); wireAsk(t, R) }
 }
@@ -619,7 +689,7 @@ function renderLearn() {
   const when = s => new Date(s).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   $('v-learn').innerHTML = `
   <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">${tile('Runs', HIST.length, latest.length + ' tests')}${tile('Winners', wins, 'roll out')}${tile('No answer yet', open, 'run longer or spend more')}${tile('Meetings/month gained', '+' + gain.toFixed(1), 'from latest winning runs')}</div>
-  <div class="panel"><h3>Key learnings · latest run per test</h3>${latest.length ? `<ul class="bul">${latest.map(h => `<li><b>${esc(h.test)}</b> <span class="muted">(${esc(h.aud)})</span> — <span style="color:var(--${h.cls || 'muted'})">${esc(h.verdict)}</span>. ${esc(h.learn)} <span class="muted">Next: ${esc(h.next)}</span></li>`).join('')}</ul>` : '<p class="note">Run a test to start the log.</p>'}</div>
+  <div class="panel"><h3>Key learnings · latest sandbox run per test <span class="tag sim">Simulated</span></h3>${latest.length ? `<ul class="bul">${latest.map(h => `<li><b>${esc(h.test)}</b> <span class="muted">(${esc(h.aud)})</span> — <span style="color:var(--${h.cls || 'muted'})">${esc(h.verdict)}</span>. ${esc(h.learn)} <span class="muted">Next: ${esc(h.next)}</span></li>`).join('')}</ul>` : '<p class="note">Run a test to start the log.</p>'}</div>
   <div class="panel"><div class="ph"><h2>Experiment history</h2><span class="acts"><button class="btn sm" id="csvH">Export CSV</button><button class="btn sm" id="clrH">Clear</button></span></div>
     <div class="scroll"><table><thead><tr><th class="l">When</th><th class="l">Test</th><th class="l">Judged on</th><th>Seed</th><th>Days</th><th class="l">Verdict</th><th>Change</th><th>CI</th><th>p</th><th>CPQM A → B</th></tr></thead>
     <tbody>${HIST.map(h => `<tr><td class="l">${when(h.at)}</td><td class="l"><b>${esc(h.test)}</b><br><span class="muted">${esc(h.aud)}</span></td><td class="l">${esc(h.metric)}</td><td class="num">${h.seed}</td><td class="num">${h.days}</td>
@@ -645,10 +715,17 @@ function route() {
 }
 document.addEventListener('click', e => {
   const s = e.target.closest('[data-sugg]'); if (s) { const [aud, m] = s.dataset.sugg.split('|'); setupSugg(aud, m); return }
-  const rm = e.target.closest('[data-rm]'); if (rm) { TESTS = TESTS.filter(x => x.id !== rm.dataset.rm); if (SEL === rm.dataset.rm) SEL = TESTS[0] ? TESTS[0].id : null; saveX(); renderExp(); counts(); return }
-  const it = e.target.closest('[data-sel]'); if (it) { SEL = it.dataset.sel; saveX(); renderExp() }
+  const rm = e.target.closest('[data-rm]'); if (rm) { TESTS = TESTS.filter(x => x.id !== rm.dataset.rm); if (SEL === rm.dataset.rm) { SEL = TESTS[0] ? TESTS[0].id : null; DET = false } saveX(); renderExp(); counts(); return }
+  const dt = e.target.closest('[data-det]'); if (dt) { const id = dt.dataset.det; DET = !(DET && SEL === id); SEL = id; saveX(); renderExp();
+    const go = DET ? $('xDet') : document.querySelector(`[data-card="${id}"]`); if (go) go.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
 });
 window.addEventListener('hashchange', route);
+/* the three tests the plan runs first: two from the diagnosis, one more from the plan (seeded so the sandbox shows a winner, a winner and an inconclusive read) */
+const PRESET = [
+  { aud: 'Search_Broad', metric: 'l2c', seed: 17, wk: 'week 1' },
+  { aud: 'ABM_Named_Accounts', metric: 'ctr', seed: 17, wk: 'week 1' },
+  { aud: 'Retargeting', metric: 'c2l', lift: .3, spend: 1400, days: 28, seed: 1, wk: 'week 3', name: 'LinkedIn Lead Gen Form vs landing page',
+    a: 'Click opens the landing page and its form', b: 'LinkedIn Lead Gen Form, pre-filled from the profile', why: 'every click has to load a page and fill a form today; time-boxed to 4 weeks at the plan’s ₹20k a week' }];
 
 (() => {
   SUGG = suggest();
@@ -656,7 +733,8 @@ window.addEventListener('hashchange', route);
   try { TESTS = JSON.parse(store.get(LSX.tests) || 'null'); HIST = JSON.parse(store.get(LSX.hist) || '[]') || [] } catch (e) { TESTS = null; HIST = [] }
   if (!Array.isArray(TESTS)) {
     TESTS = []; HIST = [];
-    SUGG.filter(s => !s.slow).slice(0, 2).forEach(s => { const t = newTest(s); TESTS.push(t); t.ran = true; record(t, analyseRun(t)) });
+    PRESET.forEach(p => { const s = Object.assign({}, SUGG.find(x => x.aud === p.aud && x.metric === p.metric) || { aud: p.aud, metric: p.metric, spend: round50(audOf(p.aud).wkSp / 7 / 2) }, p);
+      const t = newTest(s); t.seed = p.seed; if (p.days) t.days = p.days; TESTS.push(t); t.ran = true; record(t, analyseRun(t)) });
   }
   NID = TESTS.reduce((m, x) => Math.max(m, +String(x.id).slice(1) || 0), 0) + 1;
   SEL = store.get(LSX.sel) || (TESTS[0] && TESTS[0].id) || null; saveX();
